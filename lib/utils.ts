@@ -18,7 +18,7 @@ export function formatDate(dateString: string) {
 export function getBatchDuration(startDate: string, endDate: string): string {
   const days = Math.ceil((new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24)) + 1
   const weeks = Math.ceil(days / 7)
-  return weeks > 1 ? `${weeks} weeks` : `${days} days`
+  return weeks > 1 ? `${weeks} weeks` : `${days} day${days === 1 ? "" : "s"}`
 }
 
 export function generateOrderNumber(): string {

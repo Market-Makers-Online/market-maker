@@ -50,8 +50,8 @@ export default function ContactForm() {
    }
 
    return (
-      <div className="md:col-span-2">
-         <Card className="border-border/50 shadow-lg">
+      <div className="lg:col-span-2">
+         <Card className="border-rule shadow-none">
             <CardHeader>
                <CardTitle className="text-2xl">Send us a Message</CardTitle>
                <CardDescription>

@@ -5,7 +5,7 @@ import teamAvatar from '@/public/assets/team-avatar.jpeg'
 
 export default function Team({ props }: { props: any }) {
    return (
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 bg-white">
          <div className="container">
             <SectionHeading
                badge={props.sectionHeading.badge}

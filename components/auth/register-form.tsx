@@ -249,7 +249,7 @@ export function RegisterForm({
             </CardContent>
          </Card>
          <FieldDescription className=" text-center">
-            By clicking continue, you agree to our <a href="/privacy-policy">Privacy Policy</a>.
+            By clicking continue, you agree to our <a href="/privacy-and-shipping-policy">Privacy Policy</a>.
          </FieldDescription>
       </div>
    )

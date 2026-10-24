@@ -15,13 +15,13 @@ export default async function ContactFormWrapper() {
    return (
       <section className="py-16">
          <div className="container">
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid lg:grid-cols-3 gap-8">
                {/* Contact Form */}
                <ContactForm />
 
                {/* Contact Information */}
                <div className="space-y-6">
-                  <Card className="border-border/50 shadow-lg">
+                  <Card className="border-rule shadow-none">
                      <CardHeader>
                         <CardTitle>Contact Information</CardTitle>
                         <CardDescription>
@@ -76,7 +76,7 @@ export default async function ContactFormWrapper() {
                      </CardContent>
                   </Card>
 
-                  <Card className="border-border/50 shadow-lg">
+                  <Card className="border-rule shadow-none">
                      <CardHeader>
                         <CardTitle>Contact Hours</CardTitle>
                      </CardHeader>

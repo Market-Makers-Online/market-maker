@@ -3,7 +3,7 @@ import { Target, Lightbulb } from 'lucide-react'
 
 export default function MissionVision({ props }: { props: any }) {
    return (
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-paper">
          <div className="container">
             <div className="grid md:grid-cols-2 gap-12">
                <div>

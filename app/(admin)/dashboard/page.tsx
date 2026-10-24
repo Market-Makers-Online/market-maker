@@ -2,277 +2,152 @@ export const dynamic = 'force-dynamic';
 
 import Link from "next/link";
 import Image from "next/image";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowRight, BookOpen, CalendarClock, CheckCircle2, Clock } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import StatusMark from "@/components/shared/statusMark";
+import { cn, getBatchDuration } from "@/lib/utils";
+import { batchStatus, dateRange } from "@/lib/batches";
 import { getCourseData, getUserEnrollment } from "@/lib/api";
 import { auth } from "@/auth"
 import { redirect } from "next/navigation";
+import placeholder from "@/public/assets/course_sample.jpeg";
+import type { CourseType } from "@/models/courseType";
 
-export default async function Dashboard() {
+type Enrollment = Awaited<ReturnType<typeof getUserEnrollment>>[number];
+type Row = Omit<Enrollment, "course"> & { status: ReturnType<typeof batchStatus>; course?: CourseType };
+
+const DAY = 1000 * 60 * 60 * 24;
+
+function progressOf(e: Pick<Enrollment, "startDate" | "endDate">) {
+   const start = new Date(e.startDate).getTime();
+   const end = new Date(e.endDate).getTime();
+   const total = Math.max(1, Math.ceil((end - start) / DAY) + 1);
+   const day = Math.min(total, Math.max(1, Math.ceil((Date.now() - start) / DAY)));
+   return { total, day, percent: Math.round((day / total) * 100) };
+}
+
+const views = [
+   { id: 'all', label: 'All', match: () => true },
+   { id: 'in-progress', label: 'In progress', match: (r: Row) => r.status.state === 'running' },
+   { id: 'upcoming', label: 'Upcoming', match: (r: Row) => r.status.state === 'open' || r.status.state === 'soon' },
+   { id: 'completed', label: 'Completed', match: (r: Row) => r.status.state === 'completed' },
+] as const;
+
+// Running first, then soonest to start, then most recently finished.
+const rank = { running: 0, soon: 1, open: 1, completed: 2 } as const;
+
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
    const session = await auth()
    if (!session?.user)
       redirect(`${process.env.NEXT_PUBLIC_APP_BASE_URL}/login`);
 
-   const enrollments = await getUserEnrollment(session.user.id);
-   const courses = await getCourseData();
+   const [{ view: viewParam }, enrollments, courses] = await Promise.all([searchParams, getUserEnrollment(session.user.id), getCourseData()]);
 
-   const currentDate = new Date();
+   const rows: Row[] = enrollments
+      .map((e) => ({ ...e, status: batchStatus(e), course: courses.find((c) => c.id === e.course) }))
+      .sort((a, b) => rank[a.status.state] - rank[b.status.state] ||
+         (a.status.state === 'completed'
+            ? new Date(b.endDate).getTime() - new Date(a.endDate).getTime()
+            : new Date(a.startDate).getTime() - new Date(b.startDate).getTime()));
 
-   const upcomingCourses = enrollments.filter(enrollment =>
-      new Date(enrollment.startDate) > currentDate
-   ).map(enrollment => {
-      const daysUntilStart = Math.ceil((new Date(enrollment.startDate).getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24));
-      return { ...enrollment, daysUntilStart };
-   });
+   const view = views.find((v) => v.id === viewParam) ?? views[0];
+   const shown = rows.filter(view.match);
 
-   const inProgressCourses = enrollments.filter(enrollment =>
-      new Date(enrollment.startDate) <= currentDate &&
-      new Date(enrollment.endDate) >= currentDate
-   ).map(enrollment => {
-      const startDate = new Date(enrollment.startDate);
-      const endDate = new Date(enrollment.endDate);
-      const totalDays = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
-      const elapsedDays = Math.ceil((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-      const daysRemaining = Math.max(0, Math.ceil((endDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24)));
-      const progress = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
-      return { ...enrollment, progress, daysRemaining };
-   });
-
-   const completedCourses = enrollments.filter(enrollment =>
-      new Date(enrollment.endDate) < currentDate
-   );
-
-   const stats = [
-      { label: "Total Enrolled", value: enrollments.length, icon: BookOpen, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/30" },
-      { label: "In Progress", value: inProgressCourses.length, icon: Clock, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-950/30" },
-      { label: "Completed", value: completedCourses.length, icon: CheckCircle2, color: "text-green-500", bg: "bg-green-50 dark:bg-green-950/30" },
-   ];
+   if (rows.length === 0) {
+      return (
+         <div className="max-w-xl py-6">
+            <h2 className="text-2xl font-bold">Start learning today</h2>
+            <p className="mt-2 text-muted-foreground">
+               When you enrol in a batch, the course appears here with its dates and your progress.
+            </p>
+            <Link href="/courses" className={cn(buttonVariants({ size: 'lg' }), 'mt-6 h-11 px-6 text-base font-semibold')}>
+               Browse courses
+            </Link>
+         </div>
+      );
+   }
 
    return (
-      <div className="bg-background">
-         <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-1">Dashboard</h1>
-            <p className="text-muted-foreground">Track your learning progress and continue where you left off</p>
-         </div>
+      <div>
+         <nav aria-label="Filter courses" className="flex flex-wrap gap-2">
+            {views.map((v) => {
+               const count = rows.filter(v.match).length;
+               const active = v.id === view.id;
+               return (
+                  <Link
+                     key={v.id}
+                     href={v.id === 'all' ? '/dashboard' : `/dashboard?view=${v.id}`}
+                     aria-current={active ? 'page' : undefined}
+                     className={cn(
+                        'figures inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors',
+                        active ? 'border-ink bg-ink text-white' : 'border-input hover:bg-paper'
+                     )}
+                  >
+                     {v.label}
+                     <span className={active ? 'text-white/70' : 'text-muted-foreground'}>{count}</span>
+                  </Link>
+               );
+            })}
+         </nav>
 
-         {/* Stats */}
-         {enrollments.length > 0 && (
-            <div className="grid grid-cols-3 gap-4 mb-10">
-               {stats.map((stat) => (
-                  <div key={stat.label} className={`rounded-xl border border-border p-4 flex items-center gap-4 ${stat.bg}`}>
-                     <div className={`p-2 rounded-lg bg-background/80 ${stat.color}`}>
-                        <stat.icon className="w-5 h-5" />
-                     </div>
-                     <div>
-                        <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                        <p className="text-xs text-muted-foreground">{stat.label}</p>
-                     </div>
-                  </div>
-               ))}
-            </div>
-         )}
-
-         {enrollments.length === 0 ? (
-            <div className="text-center py-20 bg-muted/50 border border-border rounded-xl">
-               <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <BookOpen className="w-8 h-8 text-primary" />
-               </div>
-               <h2 className="text-2xl font-bold text-foreground mb-3">No courses yet</h2>
-               <p className="text-muted-foreground mb-8 max-w-sm mx-auto">Start your learning journey by exploring our collection of courses</p>
-               <Link href="/courses">
-                  <Button className="inline-flex items-center gap-2">
-                     Explore Courses
-                     <ArrowRight className="w-4 h-4" />
-                  </Button>
-               </Link>
+         {shown.length === 0 ? (
+            <div className="py-12">
+               <h2 className="text-xl font-bold">Nothing here yet</h2>
+               <p className="mt-1 text-muted-foreground">
+                  {view.id === 'in-progress' ? 'None of your batches is running right now.' :
+                     view.id === 'upcoming' ? 'You have no batches waiting to start.' : 'You have not finished a batch yet.'}
+               </p>
             </div>
          ) : (
-            <div className="space-y-12">
-
-               {/* Upcoming */}
-               {upcomingCourses.length > 0 && (
-                  <div>
-                     <div className="flex items-center gap-2 mb-6">
-                        <CalendarClock className="w-5 h-5 text-blue-500" />
-                        <h2 className="text-xl font-bold text-foreground">Upcoming</h2>
-                        <span className="text-sm text-muted-foreground">({upcomingCourses.length})</span>
-                     </div>
-                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {upcomingCourses.map((enrollment) => {
-                           const course = courses.find(c => c.id === enrollment.course);
-                           return (
-                              <Card
-                                 key={enrollment.name}
-                                 className="overflow-hidden gap-0 hover:shadow-lg transition-all hover:-translate-y-0.5 duration-300 h-full bg-card border-border p-0"
-                              >
-                                 <div className="overflow-hidden bg-muted h-[180px] relative">
-                                    <Image
-                                       src={course?.image?.url || "/placeholder.png"}
-                                       alt={course?.title || "Course"}
-                                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                                       height={180}
-                                       width={400}
-                                    />
-                                    <div className="absolute top-2 right-2">
-                                       <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1">
-                                          <CalendarClock className="w-3 h-3" />
-                                          Upcoming
-                                       </span>
-                                    </div>
-                                 </div>
-                                 <div className="p-5">
-                                    <h3 className="font-bold text-base text-foreground mb-1 line-clamp-2">
-                                       {course?.title}
-                                    </h3>
-                                    <p className="text-xs text-muted-foreground mb-1">
-                                       {course?.batches?.docs?.find(batch => batch.title === enrollment.title)?.name ?? enrollment.name}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                                       {course?.description}
-                                    </p>
-                                    <div className="mb-4 flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30 rounded-lg px-3 py-2">
-                                       <CalendarClock className="w-4 h-4 shrink-0" />
-                                       Starts in {enrollment.daysUntilStart} day{enrollment.daysUntilStart !== 1 ? 's' : ''}
-                                    </div>
-                                    <Link
-                                       href={`/courses/${course?.slug}`}
-                                       className="block w-full text-center px-4 py-2 rounded-lg border border-border text-muted-foreground text-sm font-medium hover:bg-muted transition-colors"
-                                    >
-                                       View Details
-                                    </Link>
-                                 </div>
-                              </Card>
-                           );
-                        })}
-                     </div>
-                  </div>
-               )}
-
-               {/* In Progress */}
-               {inProgressCourses.length > 0 && (
-                  <div>
-                     <div className="flex items-center gap-2 mb-6">
-                        <Clock className="w-5 h-5 text-amber-500" />
-                        <h2 className="text-xl font-bold text-foreground">In Progress</h2>
-                        <span className="text-sm text-muted-foreground">({inProgressCourses.length})</span>
-                     </div>
-                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {inProgressCourses.map((enrollment) => {
-                           const course = courses.find(c => c.id === enrollment.course);
-                           return (
-                              <Card
-                                 key={enrollment.name}
-                                 className="overflow-hidden gap-0 hover:shadow-lg transition-all hover:-translate-y-0.5 duration-300 h-full bg-card border-border p-0"
-                              >
-                                 <div className="overflow-hidden bg-muted h-[180px]">
-                                    <Image
-                                       src={course?.image?.url || "/placeholder.png"}
-                                       alt={course?.title || "Course"}
-                                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                                       height={180}
-                                       width={400}
-                                    />
-                                 </div>
-                                 <div className="p-5">
-                                    <h3 className="font-bold text-base text-foreground mb-1 line-clamp-2">
-                                       {course?.title}
-                                    </h3>
-                                    <p className="text-xs text-muted-foreground mb-1">
-                                       {course?.batches?.docs?.find(batch => batch.title === enrollment.title)?.name ?? enrollment.name}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                                       {course?.description}
-                                    </p>
-                                    <div className="mb-4">
-                                       <div className="flex items-center justify-between mb-1.5">
-                                          <span className="text-xs font-medium text-foreground">Progress</span>
-                                          <span className="text-xs font-semibold text-primary">{enrollment.progress}%</span>
-                                       </div>
-                                       <Progress value={enrollment.progress} className="h-1.5" />
-                                       <p className="text-xs text-muted-foreground mt-1.5">{enrollment.daysRemaining} days remaining</p>
-                                    </div>
-                                    <Link
-                                       href={`/courses/${course?.slug}`}
-                                       className="block w-full text-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-                                    >
-                                       Continue Learning
-                                    </Link>
-                                 </div>
-                              </Card>
-                           );
-                        })}
-                     </div>
-                  </div>
-               )}
-
-               {/* Completed */}
-               {completedCourses.length > 0 && (
-                  <div>
-                     <div className="flex items-center gap-2 mb-6">
-                        <CheckCircle2 className="w-5 h-5 text-green-500" />
-                        <h2 className="text-xl font-bold text-foreground">Completed</h2>
-                        <span className="text-sm text-muted-foreground">({completedCourses.length})</span>
-                     </div>
-                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {completedCourses.map((enrollment) => {
-                           const course = courses.find(c => c.id === enrollment.course);
-                           return (
-                              <Card
-                                 key={enrollment.name}
-                                 className="overflow-hidden gap-0 hover:shadow-lg transition-all hover:-translate-y-0.5 duration-300 h-full bg-card border-border p-0"
-                              >
-                                 <div className="overflow-hidden bg-muted h-[180px] relative">
-                                    <Image
-                                       src={course?.image?.url || "/placeholder.png"}
-                                       alt={course?.title || "Course"}
-                                       className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                                       height={180}
-                                       width={400}
-                                    />
-                                    <div className="absolute top-2 right-2">
-                                       <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-medium flex items-center gap-1">
-                                          <CheckCircle2 className="w-3 h-3" />
-                                          Completed
-                                       </span>
-                                    </div>
-                                 </div>
-                                 <div className="p-5">
-                                    <h3 className="font-bold text-base text-foreground mb-1 line-clamp-2">
-                                       {course?.title}
-                                    </h3>
-                                    <p className="text-xs text-muted-foreground mb-1">
-                                       {course?.batches?.docs?.find(batch => batch.title === enrollment.title)?.name ?? enrollment.name}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                                       {course?.description}
-                                    </p>
-                                    <Link
-                                       href={`/courses/${course?.slug}`}
-                                       className="block w-full text-center px-4 py-2 rounded-lg border border-primary text-primary text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-colors"
-                                    >
-                                       View Course
-                                    </Link>
-                                 </div>
-                              </Card>
-                           );
-                        })}
-                     </div>
-                  </div>
-               )}
-
-               <div className="bg-primary/5 border border-primary/20 rounded-xl p-8 text-center">
-                  <p className="text-foreground font-medium mb-1">Ready to learn more?</p>
-                  <p className="text-sm text-muted-foreground mb-4">Browse our catalog and enroll in a new course</p>
-                  <Link href="/courses">
-                     <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-                        Browse More Courses
-                     </Button>
-                  </Link>
-               </div>
-            </div>
+            <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+               {shown.map((r) => <LearningCard key={r.name} r={r} />)}
+            </ul>
          )}
+
+         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-paper p-6">
+            <p className="font-semibold">Ready for your next course?</p>
+            <Link href="/courses" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 border-ink font-semibold')}>Browse courses</Link>
+         </div>
       </div>
    )
+}
+
+function LearningCard({ r }: { r: Row }) {
+   const running = r.status.state === 'running';
+   const p = progressOf(r);
+   const batchName = r.course?.batches?.docs?.find((b) => b.title === r.title)?.name ?? r.name;
+
+   return (
+      <li className="group relative flex flex-col rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring">
+         <div className="relative aspect-video overflow-hidden rounded-md border border-rule bg-paper">
+            <Image src={r.course?.image?.url || placeholder} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw"
+               className="object-cover transition-[filter] group-hover:brightness-90" />
+         </div>
+         <h2 className="mt-3 font-bold leading-snug line-clamp-2">
+            <Link href={`/courses/${r.course?.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+               {r.course?.title ?? r.name}
+            </Link>
+         </h2>
+         <p className="figures mt-1 text-sm text-muted-foreground">{batchName} · {dateRange(r)} · {getBatchDuration(r.startDate, r.endDate)}</p>
+
+         <div className="mt-auto pt-4">
+            {running ? (
+               <>
+                  <Progress value={p.percent} className="h-1.5" aria-label={`Batch progress ${p.percent}%`} />
+                  <p className="figures mt-1.5 flex justify-between text-xs text-muted-foreground">
+                     <span>Day {p.day} of {p.total}</span>
+                     <span>{r.status.label}</span>
+                  </p>
+               </>
+            ) : r.status.state === 'completed' ? (
+               <>
+                  <Progress value={100} className="h-1.5" aria-label="Batch complete" />
+                  <p className="mt-1.5 text-xs text-muted-foreground">Completed</p>
+               </>
+            ) : (
+               <StatusMark state={r.status.state} label={r.status.label} className="text-xs" />
+            )}
+         </div>
+      </li>
+   );
 }

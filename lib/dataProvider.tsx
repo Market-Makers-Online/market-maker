@@ -45,7 +45,7 @@ export default function BlockRenderer(slug: string, block: any, user?: User, pag
       case "courseListing":
          return <CourseListing slug={slug} />;
       case "courseDetail":
-         return <CourseDetail course={course} />;
+         return <CourseDetail course={course} user={user} />;
       case "generalInformation":
          return <GeneralInformation props={block} />;
       default:

@@ -51,7 +51,6 @@ export function BatchEnrollDialog({ course, batches }: { course: CourseType, bat
    const { data: session, status: sessionStatus } = useSession()
    const router = useRouter()
    const pathname = usePathname()
-   console.log('BatchEnrollDialog batches:', batches)
 
    const [open, setOpen] = useState(false)
    const [selectedBatch, setSelectedBatch] = useState<string | null>(null)
@@ -175,15 +174,13 @@ export function BatchEnrollDialog({ course, batches }: { course: CourseType, bat
 
    const triggerButton =
       sessionStatus === "loading" ? (
-         <Skeleton className="h-14 w-full" />
+         <Skeleton className="h-11 w-full" />
       ) : (
          <Button
-            className={cn(
-               "w-full bg-primary text-primary-foreground py-7 text-base font-semibold shadow-md  transition-shadow",
-               "hover:opacity-90 hover:shadow-lg hover:cursor-pointer")}
+            className="h-11 w-full cursor-pointer text-base font-semibold"
             onClick={handleEnrollClick}
          >
-            {batches.length > 0 ? 'Enroll Now' : 'No Available Batches'}
+            {batches.length > 0 ? 'Enrol now' : 'No batches available'}
          </Button>
       )
 
@@ -281,8 +278,8 @@ function BatchSelectionForm({
                      key={batch.id}
                      htmlFor={id}
                      className={cn(
-                        "relative block p-4 rounded-lg border-2 cursor-pointer transition-all bg-card border-border hover:border-primary/50",
-                        selectedBatch === batch.id && "border-primary bg-primary/5"
+                        "relative block p-4 rounded-md border cursor-pointer transition-colors bg-card border-border hover:border-primary/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                        selectedBatch === batch.id && "border-primary bg-accent"
                      )}
                   >
                      {/* Real radio input (visually hidden) */}
