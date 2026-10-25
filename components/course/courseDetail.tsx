@@ -24,10 +24,20 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
    if (!course)
       return null;
 
-   // Same list the enrol dialog offers: published batches the learner has not joined yet.
+   // Same list the enrol dialog offers: published batches that have not started yet and the learner has not joined.
+   // Running and completed batches are hidden.
    const batches = sortForEnrolment(
-      course.batches.docs.filter((batch) => batch._status === 'published' && (!user || !batch.users.some((u) => u.user === user.id)))
+      course.batches.docs.filter((batch) => {
+         const { state } = batchStatus(batch)
+         return batch._status === 'published' &&
+            (state === 'open' || state === 'soon') &&
+            (!user || !batch.users.some((u) => u.user === user.id))
+      })
    )
+   const enrolledInOpen = !!user && course.batches.docs.some((batch) => {
+      const { state } = batchStatus(batch)
+      return batch._status === 'published' && (state === 'open' || state === 'soon') && batch.users.some((u) => u.user === user.id)
+   })
    const discount = course.comparePrice > course.price ? Math.round((1 - course.price / course.comparePrice) * 100) : 0
 
    const visibleTabs = tabs.filter((t) =>
@@ -64,7 +74,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
                      <h2 className="mb-2 font-bold">Batches</h2>
                      {batches.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                           {user ? 'You have joined every published batch, or none are open yet.' : 'No batch is open for enrolment right now.'}
+                           {enrolledInOpen ? 'You have joined every batch that is open for enrolment.' : 'No batch is open for enrolment right now.'}
                         </p>
                      ) : (
                         <ul className="divide-y divide-rule text-sm">
