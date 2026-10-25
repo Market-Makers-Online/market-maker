@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { GraduationCap, LayoutDashboard, LogIn, Menu, UserPlus, X } from 'lucide-react';
+import { GraduationCap, LayoutDashboard, LogIn, Menu, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
 export default function Header({ commonProps, headerProps }: { commonProps: any, headerProps: any }) {
@@ -16,7 +17,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
    const pathname = usePathname();
    const [open, setOpen] = useState(false);
 
-   const isActive = (path: string) => pathname === path;
+   const isActive = (path: string) => path === '/' ? pathname === '/' : pathname.startsWith(path);
 
    const user = session?.user;
    const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join('').toUpperCase() || 'U';
@@ -40,19 +41,20 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
    );
 
    return (
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-         <div className="container flex h-16 items-center justify-between">
-            <Link href="/" className="flex items-center space-x-2">
+      <header className="sticky top-0 z-50 w-full border-b border-rule bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+         <div className="container flex h-16 items-center justify-between gap-6">
+            <Link href="/" className="flex shrink-0 items-center space-x-2">
                <Logo />
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center space-x-6">
+            <nav className="hidden md:flex h-full items-center gap-8">
                {headerProps.map((item: any) => (
                   <Link
                      key={`desktop-${item.id}`}
                      href={item.href}
-                     className={`text-md font-medium transition-colors hover:text-primary ${isActive(item.href) ? 'text-primary' : 'text-foreground/60'}`}
+                     aria-current={isActive(item.href) ? 'page' : undefined}
+                     className={`relative flex h-full items-center text-[15px] font-medium transition-colors hover:text-foreground ${isActive(item.href) ? 'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary' : 'text-muted-foreground'}`}
                   >
                      {item.label}
                   </Link>
@@ -60,22 +62,13 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
             </nav>
 
             {/* Desktop Auth */}
-            <div className="hidden md:flex items-center space-x-3">
+            <div className="hidden md:flex shrink-0 items-center gap-2">
                {sessionStatus === 'loading' ? (
-                  <Skeleton className="h-9 w-[100px]" />
+                  <Skeleton className="h-10 w-[120px]" />
                ) : user ? (
-                  <Link href="/dashboard">
-                     <Button className="bg-primary text-primary-foreground hover:opacity-90">Dashboard</Button>
-                  </Link>
+                  <Link href="/dashboard" className={cn(buttonVariants(), 'h-10 px-4 font-semibold')}>My learning</Link>
                ) : (
-                  <>
-                     <Link href="/login">
-                        <Button variant="ghost" size="sm">Login</Button>
-                     </Link>
-                     <Link href="/register">
-                        <Button size="sm">Register</Button>
-                     </Link>
-                  </>
+                  <Link href="/login" className={cn(buttonVariants(), 'h-10 px-5 font-semibold')}>Log in</Link>
                )}
             </div>
 
@@ -95,7 +88,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
                      </Link>
                      <button
                         onClick={() => setOpen(false)}
-                        className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                      >
                         <X className="h-5 w-5" />
                      </button>
@@ -131,7 +124,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
                            key={`mobile-${item.id}`}
                            href={item.href}
                            onClick={() => setOpen(false)}
-                           className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                           className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                               isActive(item.href)
                                  ? 'bg-primary text-primary-foreground'
                                  : 'text-foreground hover:bg-muted'
@@ -153,24 +146,16 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
                         <Link href="/dashboard" onClick={() => setOpen(false)}>
                            <Button className="w-full gap-2">
                               <LayoutDashboard className="h-4 w-4" />
-                              Go to Dashboard
+                              My learning
                            </Button>
                         </Link>
                      ) : (
-                        <>
-                           <Link href="/login" onClick={() => setOpen(false)}>
-                              <Button variant="outline" className="w-full gap-2 mb-3">
-                                 <LogIn className="h-4 w-4" />
-                                 Login
-                              </Button>
-                           </Link>
-                           <Link href="/register" onClick={() => setOpen(false)}>
-                              <Button className="w-full gap-2">
-                                 <UserPlus className="h-4 w-4" />
-                                 Register
-                              </Button>
-                           </Link>
-                        </>
+                        <Link href="/login" onClick={() => setOpen(false)}>
+                           <Button className="w-full gap-2">
+                              <LogIn className="h-4 w-4" />
+                              Log in
+                           </Button>
+                        </Link>
                      )}
                   </div>
                </SheetContent>

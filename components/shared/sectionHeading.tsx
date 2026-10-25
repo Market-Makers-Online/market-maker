@@ -1,26 +1,15 @@
-'use client'
+import { cn } from '@/lib/utils'
 
-import { motion } from 'framer-motion'
-import SectionBadge from './sectionBadge'
-
-export default function SectionHeading({ badge, title, description }: { badge: string, title: string, description?: string }) {
+// `badge` is still accepted (the CMS sends it) but is no longer drawn: the heading says it all.
+export default function SectionHeading({ title, description, className }: { badge?: string, title: string, description?: string, className?: string }) {
    return (
-      <motion.div
-         className="text-center mb-16"
-         initial={{ opacity: 0, y: 20 }}
-         whileInView={{ opacity: 1, y: 0 }}
-         viewport={{ once: true }}
-         transition={{ duration: 0.5 }}
-      >
-         <SectionBadge title={badge} />
-         <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-            {title}
-         </h2>
+      <div className={cn('mb-12 max-w-3xl', className)}>
+         <h2 className="text-4xl font-bold md:text-5xl">{title}</h2>
          {description &&
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+            <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground text-pretty">
                {description}
             </p>
          }
-      </motion.div>
+      </div>
    )
 }

@@ -12,8 +12,8 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
-const inputClass = "w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50 transition-colors"
-const readonlyClass = "w-full px-3 py-2.5 border border-border rounded-lg bg-muted text-muted-foreground text-sm cursor-not-allowed"
+const inputClass = "w-full px-3 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-50 transition-colors"
+const readonlyClass = "w-full px-3 py-2.5 border border-border rounded-xl bg-muted text-muted-foreground text-sm cursor-not-allowed"
 
 type UserProfile = {
    id: number
@@ -81,7 +81,7 @@ export function PersonalInfoForm({ user }: { user: UserProfile }) {
          <CardHeader className="flex flex-row items-start justify-between pb-4">
             <div>
                <CardTitle className="flex items-center gap-2 text-base mb-1">
-                  <div className="p-1.5 rounded-md bg-primary/10">
+                  <div className="p-1.5 rounded-xl bg-primary/10">
                      <User className="w-4 h-4 text-primary" />
                   </div>
                   Personal Information

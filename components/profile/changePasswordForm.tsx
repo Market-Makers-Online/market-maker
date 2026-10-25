@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
-const inputClass = "w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors pr-10"
+const inputClass = "w-full px-3 py-2.5 border border-border rounded-xl bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors pr-10"
 
 type Props = {
    userId: number
@@ -98,7 +98,7 @@ export function ChangePasswordForm({ userId, email }: Props) {
       <Card>
          <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base mb-1">
-               <div className="p-1.5 rounded-md bg-primary/10">
+               <div className="p-1.5 rounded-xl bg-primary/10">
                   <Lock className="w-4 h-4 text-primary" />
                </div>
                Security
@@ -132,7 +132,7 @@ export function ChangePasswordForm({ userId, email }: Props) {
             ))}
 
             {error && (
-               <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+               <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-xl px-3 py-2">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   {error}
                </div>

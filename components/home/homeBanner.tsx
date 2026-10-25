@@ -1,96 +1,87 @@
-"use client";
+import Link from "next/link"
+import Image from "next/image"
+import heroImage from "@/public/assets/hero-learning.jpg"
+import { buttonVariants } from "@/components/ui/button"
+import Stars from "@/components/shared/stars"
+import GlowButton from "@/components/shared/glowButton"
+import CourseCard from "@/components/course/courseCard"
+import { cn } from "@/lib/utils"
+import { getCourseData } from "@/lib/api"
+import { catalogItems } from "@/lib/batches"
 
-import { motion } from "framer-motion";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
-import Image from "next/image";
-import heroImage from '@/public/assets/hero-learning.jpg';
-import { ArrowRight, ArrowRightLeft } from "lucide-react";
+export default async function HomeBanner({ props }: { props: any }) {
+   const items = catalogItems(await getCourseData().catch(() => []))
+   const courses = items.map((i) => i.course)
 
-const ease = [0.16, 1, 0.3, 1] as const;
-
-const HomeBanner = ({ props }: any) => {
+   const learners = courses.reduce((n, c) => n + (c.student || 0), 0)
+   const rated = courses.filter((c) => c.rating > 0)
+   const rating = rated.length ? rated.reduce((n, c) => n + c.rating, 0) / rated.length : 0
+   // Enrolling courses first, then the most popular.
+   const featured = [...items].sort((a, b) => Number(!!b.next) - Number(!!a.next) || (b.course.student || 0) - (a.course.student || 0)).slice(0, 4)
 
    return (
-      <div className="bg-white relative overflow-hidden">
-         <div className="container flex flex-col lg:flex-row items-center py-24">
-            <div className="flex flex-col gap-4 w-full lg:max-w-2xl">
-               {/* {pill && <HeroBadge {...pill} />} */}
-
-               <div className="flex flex-col space-y-4">
-                  <motion.h1
-                     className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl xl:text-6xl"
-                     initial={{ opacity: 0, y: 20 }}
-                     animate={{ opacity: 1, y: 0 }}
-                     transition={{ duration: 0.8, ease }}
-                  >
+      <>
+         <section className="border-b border-rule bg-paper">
+            <div className="container grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+               <div>
+                  <h1 className="text-5xl font-bold xl:text-6xl">
                      {props.title}
-                     {props.titleHighlight && (
-                        <span className="text-primary">{" "}{props.titleHighlight}</span>
-                     )}
-                  </motion.h1>
-                  <motion.p
-                     className="leading-normal text-muted-foreground text-justify sm:text-xl sm:leading-8"
-                     initial={{ opacity: 0, y: 20 }}
-                     animate={{ opacity: 1, y: 0 }}
-                     transition={{ delay: 0.1, duration: 0.8, ease }}
-                  >
-                     {props.subtitle}
-                  </motion.p>
-                  <motion.div
-                     className="flex flex-col sm:flex-row gap-4 pt-4"
-                     initial={{ opacity: 0, y: 20 }}
-                     animate={{ opacity: 1, y: 0 }}
-                     transition={{ delay: 0.2, duration: 0.8, ease }}
-                  >
+                     {props.titleHighlight && ` ${props.titleHighlight}`}
+                  </h1>
+                  <p className="mt-5 max-w-[60ch] text-lg leading-8 text-muted-foreground text-pretty">{props.subtitle}</p>
+
+                  <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
                      {props.primaryAction && (
-                        <Link
-                           href={props.primaryAction.href}
-                           className={cn(
-                              buttonVariants({ size: "lg" }),
-                              "gap-2 w-full sm:w-auto justify-center"
-                           )}
-                        >
-                           <ArrowRight />
+                        <GlowButton href={props.primaryAction.href} className="w-full sm:w-auto">
                            {props.primaryAction.label}
-                        </Link>
+                        </GlowButton>
                      )}
                      {props.secondaryAction && (
-                        <Link
-                           href={props.secondaryAction.href}
-                           className={cn(
-                              buttonVariants({ variant: "outline", size: "lg" }),
-                              "gap-2 w-full sm:w-auto justify-center"
-                           )}
-                        >
-                           <ArrowRightLeft />
+                        <Link href={props.secondaryAction.href} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 border-primary px-7 text-base font-semibold text-primary hover:text-primary justify-center")}>
                            {props.secondaryAction.label}
                         </Link>
                      )}
-                  </motion.div>
+                  </div>
+
+                  {learners > 0 && (
+                     <p className="figures mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+                        <span><span className="font-bold text-foreground">{learners.toLocaleString("en-IN")}</span> learners have joined</span>
+                        {rating > 0 && <Stars rating={rating} />}
+                     </p>
+                  )}
                </div>
 
+               <Image
+                  src={props?.image?.url || heroImage}
+                  alt=""
+                  width={1200}
+                  height={900}
+                  priority
+                  className="aspect-[4/3] w-full rounded-xl border border-rule bg-background object-cover"
+               />
             </div>
-            <div className="w-full lg:pl-16 mt-12 lg:mt-0">
-               <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3, duration: 0.8 }}
-                  className="rounded-lg overflow-hidden shadow-2xl"
-               >
-                  <Image
-                     src={props?.image?.url || heroImage}
-                     alt="Professional learning environment"
-                     className="w-full h-auto object-cover"
-                     height={1000}
-                     width={1000}
-                  />
-               </motion.div>
-            </div>
-         </div>
-      </div>
-   );
-};
+         </section>
 
-export default HomeBanner;
+         {featured.length > 0 && (
+            <section className="container py-14 md:py-20">
+               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                     <h2 className="text-3xl font-bold md:text-4xl">Start with a course</h2>
+                     <p className="mt-2 text-muted-foreground">Live, instructor-led batches for beginners.</p>
+                  </div>
+                  <Link href="/courses" className="font-semibold text-primary underline-offset-4 hover:underline">
+                     View all courses
+                  </Link>
+               </div>
+               <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                  {featured.map((item) => (
+                     <li key={item.course.id} className="flex">
+                        <CourseCard item={item} href={`/courses/${item.course.slug}`} />
+                     </li>
+                  ))}
+               </ul>
+            </section>
+         )}
+      </>
+   )
+}

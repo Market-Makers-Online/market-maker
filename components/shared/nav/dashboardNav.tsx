@@ -2,44 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, User, CreditCard } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface NavItem {
-   label: string;
-   href: string;
-   icon: React.ComponentType<{ className?: string }>;
-}
-
-const navItems: NavItem[] = [
-   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-   { label: "Profile", href: "/profile", icon: User },
-   { label: "Billing", href: "/billing", icon: CreditCard },
+const navItems = [
+   { label: "My learning", href: "/dashboard" },
+   { label: "Payments", href: "/billing" },
+   { label: "Profile", href: "/profile" },
 ];
 
-export function DashboardNav() {
+/** Title and tabs for the dark account band (Udemy "My learning" pattern). */
+export function DashboardNav({ firstName, logout }: { firstName?: string; logout: React.ReactNode }) {
    const pathname = usePathname();
+   const current = navItems.find((i) => i.href === pathname);
 
    return (
-      <nav className="flex flex-col space-y-1">
-         {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            const Icon = item.icon;
+      <>
+         <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+               {firstName && <p className="text-white/70">Hi, {firstName.trim()}</p>}
+               <h1 className="text-4xl font-bold md:text-5xl">{current?.label ?? "My account"}</h1>
+            </div>
+            <div className="text-white [&_button]:text-white [&_button:hover]:bg-white/10">{logout}</div>
+         </div>
 
-            return (
-               <Link key={item.href} href={item.href}>
-                  <div
-                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                        isActive
-                           ? "bg-primary text-primary-foreground"
-                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                     }`}
+         <nav aria-label="Account" className="mt-8 flex gap-7 overflow-x-auto">
+            {navItems.map((item) => {
+               const isActive = pathname === item.href;
+               return (
+                  <Link
+                     key={item.href}
+                     href={item.href}
+                     aria-current={isActive ? "page" : undefined}
+                     className={cn(
+                        "whitespace-nowrap border-b-4 pb-3 font-semibold transition-colors focus-visible:outline-none focus-visible:text-white",
+                        isActive ? "border-white text-white" : "border-transparent text-white/65 hover:text-white"
+                     )}
                   >
-                     <Icon className="w-4 h-4 shrink-0" />
                      {item.label}
-                  </div>
-               </Link>
-            );
-         })}
-      </nav>
+                  </Link>
+               );
+            })}
+         </nav>
+      </>
    );
 }

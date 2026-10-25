@@ -1,137 +1,226 @@
-import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Play, BookOpen, Clock, CheckCircle } from 'lucide-react';
+import { Check, PlayCircle, Star, Users, MessageSquare } from 'lucide-react';
 import { CourseType } from "@/models/courseType"
-import { TestimonialCarousel } from '@/components/course/testimonial';
+import { BatchEnrollDialog } from '@/components/dialog/batchEnrollDialog';
+import { BrochureDownloadButton } from '@/components/course/brochureDownloadButton';
+import CourseContent from '@/components/course/courseContent';
+import Stars from '@/components/shared/stars';
+import StatusMark from '@/components/shared/statusMark';
+import { batchStatus, dateRange, sortForEnrolment } from '@/lib/batches';
+import { getBatchDuration } from '@/lib/utils';
+import { money } from '@/components/course/courseCard';
+import courseImage from '@/public/assets/course_sample.jpeg';
+import { User } from 'next-auth';
 
-export default function CourseDetail({ course }: { course?: CourseType }) {
+const tabs = [
+   { id: 'learn', label: 'What you’ll learn' },
+   { id: 'content', label: 'Course content' },
+   { id: 'instructor', label: 'Instructor' },
+   { id: 'reviews', label: 'Reviews' },
+]
+
+export default function CourseDetail({ course, user }: { course?: CourseType, user?: User }) {
    if (!course)
       return null;
 
+   // Same list the enrol dialog offers: published batches the learner has not joined yet.
+   const batches = sortForEnrolment(
+      course.batches.docs.filter((batch) => batch._status === 'published' && (!user || !batch.users.some((u) => u.user === user.id)))
+   )
+   const discount = course.comparePrice > course.price ? Math.round((1 - course.price / course.comparePrice) * 100) : 0
+
+   const visibleTabs = tabs.filter((t) =>
+      t.id === 'learn' ? course.whatYouLearnPoints?.length :
+         t.id === 'content' ? course.curriculums?.length :
+            t.id === 'reviews' ? course.reviews?.length : true)
+
    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-         <div className="grid md:grid-cols-3 gap-8">
-            <div className="md:col-span-2 space-y-12">
-               {/* Course Details Grid */}
-               <div className="grid grid-cols-2 gap-6 mb-12">
-                  <div className="bg-card border border-border rounded-lg p-6 hover:border-primary/60 transition-colors">
-                     <div className="flex items-center gap-3 mb-3">
-                        <BookOpen className="w-6 h-6 text-primary" />
-                        <span className="text-sm text-muted-foreground">SKILL LEVEL</span>
-                     </div>
-                     <p className="text-lg font-semibold text-foreground">{course.level}</p>
-                  </div>
-
-                  <div className="bg-card border border-border rounded-lg p-6 hover:border-primary/60 transition-colors">
-                     <div className="flex items-center gap-3 mb-3">
-                        <Clock className="w-6 h-6 text-primary" />
-                        <span className="text-sm text-muted-foreground">DURATION</span>
-                     </div>
-                     <p className="text-lg font-semibold text-foreground">{course.duration}</p>
-                  </div>
+      <div className="container grid gap-10 pb-16 lg:grid-cols-12 lg:gap-12">
+         {/* Purchase card: first on mobile, floated over the dark hero on large screens. */}
+         <aside className="relative z-10 -mx-4 sm:mx-0 lg:order-last lg:col-span-4 lg:-mt-72">
+            <div className="overflow-hidden border-b border-rule bg-background sm:rounded-xl sm:border lg:sticky lg:top-20 lg:shadow-xl">
+               <div className="relative aspect-video bg-paper">
+                  <Image src={course.image?.url || courseImage} alt="" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" />
                </div>
 
-               {/* What You'll Learn */}
-               <div>
-                  <h2 className="text-3xl font-bold text-foreground mb-8">What you'll learn</h2>
-                  <div className="grid md:grid-cols-2 gap-6 bg-card border border-border rounded-lg p-6 hover:border-primary/60 transition-colors">
-                     {course.whatYouLearnPoints && course.whatYouLearnPoints.map((item) => (
-                        <div key={item.id} className="flex items-start gap-3">
-                           <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                           <span className="text-foreground">{item.title}</span>
-                        </div>
-                     ))}
+               <div className="p-6">
+                  <p className="figures flex flex-wrap items-baseline gap-x-3">
+                     <span className="text-3xl font-bold">{money(course.price)}</span>
+                     {discount > 0 && (
+                        <>
+                           <span className="text-muted-foreground line-through">{money(course.comparePrice)}</span>
+                           <span className="font-semibold">{discount}% off</span>
+                        </>
+                     )}
+                  </p>
+
+                  <div className="mt-4">
+                     <BatchEnrollDialog course={course} batches={batches} />
+                     {course.brochure?.url && <BrochureDownloadButton url={course.brochure.url} />}
                   </div>
-               </div>
 
-               {/* Course Curriculum */}
-               <div>
-                  <h2 className="text-3xl font-bold text-foreground mb-8">Course Curriculum</h2>
-                  <div className="space-y-4">
-                     {course.curriculums.map((curriculum, sectionIndex: number) => (
-                        <details
-                           key={curriculum.id}
-                           className="group bg-card border border-border rounded-lg overflow-hidden hover:border-primary/60 transition-colors"
-                        >
-                           <summary className="px-8 py-6 cursor-pointer hover:bg-muted transition-colors flex items-center justify-between font-semibold text-foreground">
-                              <span className="flex items-center gap-3">
-                                 <span className="text-primary font-bold">Section {sectionIndex + 1}</span>
-                                 <span>{curriculum.sectionTitle}</span>
-                              </span>
-                              <span className="text-muted-foreground group-open:rotate-180 transition-transform">
-                                 ▼
-                              </span>
-                           </summary>
-                           <div className="px-8 py-4 border-t border-border bg-muted/50 space-y-3">
-                              {curriculum.lessons.map((lesson, lessionIndex) => (
-                                 <div
-                                    key={lesson.id}
-                                    className="flex items-center gap-4 p-4 rounded hover:bg-background transition-colors"
-                                 >
-                                    <Play className="w-4 h-4 text-primary flex-shrink-0" />
-                                    <span className="text-foreground flex-1">Lesson {lessionIndex + 1}: {lesson.lessonTitle}</span>
-                                    <span className="text-xs text-muted-foreground whitespace-nowrap">{lesson.lessonDuration}</span>
-                                 </div>
-                              ))}
-                           </div>
-                        </details>
-                     ))}
-                  </div>
-               </div>
-
-               <div>
-                  <h2 className="text-3xl font-bold text-foreground mb-8">Student reviews</h2>
-                  {/* <TestimonialCarousel testimonials={testimonials} /> */}
-                  <TestimonialCarousel testimonials={course.reviews} />
-               </div>
-
-               {/* {enrolled && (
-                     <div className="p-8 bg-primary/5 border border-primary/20 rounded-lg">
-                        <p className="text-primary font-semibold flex items-center gap-3">
-                           <CheckCircle className="w-6 h-6" />
-                           You're enrolled in this course!
+                  <div className="mt-6">
+                     <h2 className="mb-2 font-bold">Batches</h2>
+                     {batches.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                           {user ? 'You have joined every published batch, or none are open yet.' : 'No batch is open for enrolment right now.'}
                         </p>
+                     ) : (
+                        <ul className="divide-y divide-rule text-sm">
+                           {batches.slice(0, 4).map((batch) => {
+                              const status = batchStatus(batch)
+                              return (
+                                 <li key={batch.id} className="py-2.5 first:pt-0">
+                                    <p className="figures flex justify-between gap-3">
+                                       <span className="font-semibold">{batch.name}</span>
+                                       <span className="text-muted-foreground">{dateRange(batch)}</span>
+                                    </p>
+                                    <p className="mt-0.5 flex justify-between gap-3">
+                                       <StatusMark state={status.state} label={status.label} className="text-xs" />
+                                       <span className="figures text-xs text-muted-foreground">{getBatchDuration(batch.startDate, batch.endDate)}</span>
+                                    </p>
+                                 </li>
+                              )
+                           })}
+                        </ul>
+                     )}
+                  </div>
+
+                  {course.thisCourseIncludes?.length > 0 && (
+                     <div className="mt-6">
+                        <h2 className="mb-2 font-bold">This course includes:</h2>
+                        <ul className="space-y-2 text-sm">
+                           {course.thisCourseIncludes.map((item) => (
+                              <li key={item.id} className="flex items-start gap-2.5">
+                                 <PlayCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                                 {item.title}
+                              </li>
+                           ))}
+                        </ul>
                      </div>
-                  )} */}
+                  )}
+               </div>
             </div>
+         </aside>
 
-            <div className="space-y-8">
-               {/* About the Instructor */}
-               <div className="">
-                  <h3 className="text-2xl font-bold text-foreground mb-6">About the instructor</h3>
-                  <div className="bg-card border border-border rounded-lg p-6 hover:border-primary/60 transition-colors">
-                     <div className="flex flex-col items-center text-center mb-2">
-                        <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 border-2 border-primary/20 mb-4">
-                           <Avatar className='size-full'>
-                              <AvatarImage src={course.instructor.image?.url} alt={course.instructor.name} />
-                              <AvatarFallback>{course.instructor.name.charAt(0)}</AvatarFallback>
-                           </Avatar>
-                        </div>
-                        <h4 className="text-lg font-bold text-foreground">{course.instructor.name}</h4>
-                     </div>
-                     <p className="text-foreground leading-relaxed text-sm">
-                        {course.instructor.bio}
-                     </p>
-                  </div>
-               </div>
+         <div className="min-w-0 lg:col-span-8 lg:pt-8">
+            <nav aria-label="On this page" className="sticky top-16 z-[5] -mx-4 mb-8 flex gap-6 overflow-x-auto border-b border-rule bg-background px-4 sm:mx-0 sm:px-0">
+               {visibleTabs.map((t) => (
+                  <a key={t.id} href={`#${t.id}`}
+                     className="whitespace-nowrap border-b-2 border-transparent py-3.5 text-sm font-semibold text-muted-foreground transition-colors hover:border-ink hover:text-foreground focus-visible:border-primary focus-visible:text-foreground focus-visible:outline-none">
+                     {t.label}
+                  </a>
+               ))}
+            </nav>
 
-               {/* Skills You'll Gain */}
-               <div>
-                  <h3 className="text-2xl font-bold text-foreground mb-6">Skills you'll gain</h3>
-                  <div className="space-y-3">
-                     {course.skills && course.skills.map((skill) => (
-                        <Badge
-                           key={skill.id}
-                           className="px-2 py-2 mr-2 bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 text-sm font-small"
-                        >
-                           <CheckCircle className="w-4 h-4 mr-1 flex-shrink-0" />
-                           {skill.title}
-                        </Badge>
-                     ))}
+            <div className="space-y-12">
+               {course.whatYouLearnPoints?.length > 0 && (
+                  <section id="learn" className="scroll-mt-32 rounded-xl border border-rule p-6">
+                     <h2 className="mb-4 text-2xl font-bold">What you’ll learn</h2>
+                     <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+                        {course.whatYouLearnPoints.map((item) => (
+                           <li key={item.id} className="flex items-start gap-3 text-[15px]">
+                              <Check aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2.5} />
+                              {item.title}
+                           </li>
+                        ))}
+                     </ul>
+                  </section>
+               )}
+
+               {course.skills?.length > 0 && (
+                  <section>
+                     <h2 className="mb-3 text-xl font-bold">Skills you’ll gain</h2>
+                     <ul className="flex flex-wrap gap-2">
+                        {course.skills.map((skill) => (
+                           <li key={skill.id} className="rounded-full bg-secondary px-3 py-1.5 text-sm font-medium">{skill.title}</li>
+                        ))}
+                     </ul>
+                  </section>
+               )}
+
+               {course.curriculums?.length > 0 && (
+                  <section id="content" className="scroll-mt-32">
+                     <h2 className="mb-3 text-2xl font-bold">Course content</h2>
+                     <CourseContent curriculums={course.curriculums} />
+                  </section>
+               )}
+
+               <section id="instructor" className="scroll-mt-32">
+                  <h2 className="mb-4 text-2xl font-bold">Instructor</h2>
+                  <p className="text-lg font-bold text-primary">{course.instructor.name}</p>
+                  <div className="mt-3 flex items-center gap-5">
+                     <Avatar className="size-24 shrink-0">
+                        <AvatarImage src={course.instructor.image?.url} alt="" className="object-cover" />
+                        <AvatarFallback className="bg-ink text-2xl font-bold text-white">{course.instructor.name.charAt(0)}</AvatarFallback>
+                     </Avatar>
+                     <ul className="figures space-y-1.5 text-sm">
+                        {course.rating > 0 && <li className="flex items-center gap-2"><Star aria-hidden className="size-4" />{course.rating.toFixed(1)} course rating</li>}
+                        {course.review > 0 && <li className="flex items-center gap-2"><MessageSquare aria-hidden className="size-4" />{course.review.toLocaleString('en-IN')} ratings</li>}
+                        {course.student > 0 && <li className="flex items-center gap-2"><Users aria-hidden className="size-4" />{course.student.toLocaleString('en-IN')} learners</li>}
+                     </ul>
                   </div>
-               </div>
+                  <p className="mt-4 max-w-[65ch] leading-relaxed text-muted-foreground">{course.instructor.bio}</p>
+               </section>
+
+               {course.reviews?.length > 0 && <Reviews course={course} />}
             </div>
          </div>
       </div>
+   )
+}
+
+function Reviews({ course }: { course: CourseType }) {
+   const ratings = course.reviews.map((r) => Math.min(5, Math.max(0, parseInt(r.rating) || 0)))
+   const average = course.rating > 0 ? course.rating : ratings.reduce((a, b) => a + b, 0) / ratings.length
+
+   return (
+      <section id="reviews" className="scroll-mt-32">
+         <h2 className="mb-5 text-2xl font-bold">Learner feedback</h2>
+         <div className="grid items-center gap-6 sm:grid-cols-[9rem_1fr]">
+            <div className="text-center">
+               <p className="figures text-6xl font-bold text-soon">{average.toFixed(1)}</p>
+               <Stars rating={average} showValue={false} className="mt-1 justify-center" />
+               <p className="mt-1 text-sm font-semibold text-soon">Course rating</p>
+            </div>
+            <ul className="space-y-1.5" aria-label="Rating breakdown">
+               {[5, 4, 3, 2, 1].map((n) => {
+                  const pct = Math.round((ratings.filter((r) => r === n).length / ratings.length) * 100)
+                  return (
+                     <li key={n} className="figures grid grid-cols-[1fr_auto_3rem] items-center gap-3 text-sm">
+                        <span className="h-2 overflow-hidden rounded-full bg-secondary">
+                           <span className="block h-full bg-muted-foreground/70" style={{ width: `${pct}%` }} />
+                        </span>
+                        <Stars rating={n} showValue={false} />
+                        <span className="text-primary">{pct}%</span>
+                     </li>
+                  )
+               })}
+            </ul>
+         </div>
+         {ratings.length < course.review && (
+            <p className="mt-3 text-xs text-muted-foreground">Breakdown based on {ratings.length} written {ratings.length === 1 ? 'review' : 'reviews'}.</p>
+         )}
+
+         <ul className="mt-8 grid gap-6 md:grid-cols-2">
+            {course.reviews.map((r) => (
+               <li key={r.id} className="border-t border-rule pt-5">
+                  <div className="flex items-center gap-3">
+                     <Avatar className="size-10">
+                        <AvatarFallback className="bg-ink font-bold text-white">
+                           {r.reviewer.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                     </Avatar>
+                     <div>
+                        <p className="font-bold">{r.reviewer}</p>
+                        <Stars rating={parseInt(r.rating) || 0} showValue={false} />
+                     </div>
+                  </div>
+                  <p className="mt-3 max-w-[60ch] leading-relaxed">{r.review}</p>
+               </li>
+            ))}
+         </ul>
+      </section>
    )
 }

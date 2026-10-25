@@ -9,17 +9,14 @@ export default function Banner({ props, pageTitle }: { props: any, pageTitle?: s
    ]
 
    return (
-      <section className="py-16 bg-[var(--color-primary)]"
-      >
-         <div className="container">
-            <BreadcrumbWrap
-               items={breadcrumbItems}
-            />
-            <h1 className="text-4xl md:text-5xl font-bold text-white mt-4">
+      <section className="border-b border-rule bg-paper">
+         <div className="container py-10 md:py-12">
+            <BreadcrumbWrap items={breadcrumbItems} />
+            <h1 className="mt-4 max-w-4xl text-4xl font-bold md:text-5xl">
                {props.title}
             </h1>
             {props.subtitle &&
-               <p className=" max-w-2xl text-md text-gray-200 animate-fade-in mt-4">
+               <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground text-pretty">
                   {props.subtitle}
                </p>
             }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Poppins } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner"
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
@@ -10,17 +10,11 @@ import { ThemeProvider } from "@/lib/theme-context";
 import { getHeaderData, getFooterData, getCommonData } from "@/lib/api";
 import { auth } from "@/auth"
 
-const inter = Inter({
+// Variable font: weight 400-700 plus a width axis (75-100) used for headlines.
+const instrument = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-poppins",
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-instrument",
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -39,9 +33,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const session = await auth()
 
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
+    <html lang="en" className={instrument.variable}>
       <body className="antialiased">
-        <NextTopLoader color="#2563eb" showSpinner={false} />
+        <NextTopLoader color="#0068D2" showSpinner={false} />
         <SessionProvider session={session} >
           {/* <ThemeProvider > */}
           <Header

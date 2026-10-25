@@ -35,7 +35,7 @@ export function LogoutButton() {
          {/* Trigger Button */}
          <button
             onClick={() => setOpen(true)}
-            className="flex w-full items-center px-2 py-1.5 font-medium hover:bg-accent rounded-md transition"
+            className="flex w-full items-center px-2 py-1.5 font-medium hover:bg-accent rounded-xl transition"
          >
             <LogOut color="red" className="mr-2 size-4" />
             Log out
