@@ -31,7 +31,7 @@ export default function CourseDetailBanner({ slug, course }: { slug: string, cou
 
                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                   {next && (
-                     <span className={next.status.state === 'soon' ? 'rounded-sm bg-soon-soft px-2 py-0.5 font-bold text-soon' : 'rounded-sm bg-open-soft px-2 py-0.5 font-bold text-open'}>
+                     <span className={next.status.state === 'soon' ? 'rounded-xl bg-soon-soft px-2 py-0.5 font-bold text-soon' : 'rounded-xl bg-open-soft px-2 py-0.5 font-bold text-open'}>
                         {next.status.state === 'soon' ? next.status.label : 'Enrolling now'}
                      </span>
                   )}

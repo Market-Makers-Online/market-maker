@@ -39,7 +39,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
       <div className="container grid gap-10 pb-16 lg:grid-cols-12 lg:gap-12">
          {/* Purchase card: first on mobile, floated over the dark hero on large screens. */}
          <aside className="relative z-10 -mx-4 sm:mx-0 lg:order-last lg:col-span-4 lg:-mt-72">
-            <div className="overflow-hidden border-b border-rule bg-background sm:rounded-lg sm:border lg:sticky lg:top-20 lg:shadow-xl">
+            <div className="overflow-hidden border-b border-rule bg-background sm:rounded-xl sm:border lg:sticky lg:top-20 lg:shadow-xl">
                <div className="relative aspect-video bg-paper">
                   <Image src={course.image?.url || courseImage} alt="" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" />
                </div>
@@ -116,7 +116,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
 
             <div className="space-y-12">
                {course.whatYouLearnPoints?.length > 0 && (
-                  <section id="learn" className="scroll-mt-32 rounded-md border border-rule p-6">
+                  <section id="learn" className="scroll-mt-32 rounded-xl border border-rule p-6">
                      <h2 className="mb-4 text-2xl font-bold">What you’ll learn</h2>
                      <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
                         {course.whatYouLearnPoints.map((item) => (

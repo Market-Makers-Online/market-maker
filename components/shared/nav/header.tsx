@@ -88,7 +88,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
                      </Link>
                      <button
                         onClick={() => setOpen(false)}
-                        className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                      >
                         <X className="h-5 w-5" />
                      </button>
@@ -124,7 +124,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
                            key={`mobile-${item.id}`}
                            href={item.href}
                            onClick={() => setOpen(false)}
-                           className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                           className={`flex items-center px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                               isActive(item.href)
                                  ? 'bg-primary text-primary-foreground'
                                  : 'text-foreground hover:bg-muted'

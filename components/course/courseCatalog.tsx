@@ -96,7 +96,7 @@ function Catalog({ items, slug, initialQuery }: { items: CatalogItem[]; slug: st
                      type="button"
                      onClick={() => setShowFilters(!showFilters)}
                      aria-expanded={showFilters}
-                     className="inline-flex h-10 items-center gap-2 rounded-md border border-input px-3 text-sm font-semibold lg:hidden cursor-pointer"
+                     className="inline-flex h-10 items-center gap-2 rounded-xl border border-input px-3 text-sm font-semibold lg:hidden cursor-pointer"
                   >
                      <SlidersHorizontal className="size-4" />
                      Filters{filterCount > 0 && ` (${filterCount})`}
@@ -106,7 +106,7 @@ function Catalog({ items, slug, initialQuery }: { items: CatalogItem[]; slug: st
                      <select
                         value={sort}
                         onChange={(e) => setSort(e.target.value as Sort)}
-                        className="h-10 rounded-md border border-input bg-background px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
+                        className="h-10 rounded-xl border border-input bg-background px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring"
                      >
                         <option value="popular">Most popular</option>
                         <option value="rating">Highest rated</option>

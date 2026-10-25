@@ -278,7 +278,7 @@ function BatchSelectionForm({
                      key={batch.id}
                      htmlFor={id}
                      className={cn(
-                        "relative block p-4 rounded-md border cursor-pointer transition-colors bg-card border-border hover:border-primary/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                        "relative block p-4 rounded-xl border cursor-pointer transition-colors bg-card border-border hover:border-primary/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                         selectedBatch === batch.id && "border-primary bg-accent"
                      )}
                   >

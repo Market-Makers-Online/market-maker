@@ -20,8 +20,8 @@ export default function CourseCard({ item, href }: { item: CatalogItem; href: st
    const { course, next } = item
 
    return (
-      <article className="group relative flex w-full flex-col rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring">
-         <div className="relative aspect-video overflow-hidden rounded-md border border-rule bg-paper">
+      <article className="group relative flex w-full flex-col rounded-xl has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring">
+         <div className="relative aspect-video overflow-hidden rounded-xl border border-rule bg-paper">
             <Image
                src={course.image?.url || courseImage}
                alt=""
@@ -32,7 +32,7 @@ export default function CourseCard({ item, href }: { item: CatalogItem; href: st
             {next && (
                <span
                   className={cn(
-                     'absolute left-2 top-2 rounded-sm px-2 py-0.5 text-xs font-bold',
+                     'absolute left-2 top-2 rounded-xl px-2 py-0.5 text-xs font-bold',
                      next.state === 'soon' ? 'bg-soon-soft text-soon' : 'bg-open-soft text-open'
                   )}
                >

@@ -31,7 +31,7 @@ export default async function ContactFormWrapper() {
                      <CardContent className="space-y-6">
                         {commonData.emails &&
                            <div className="flex items-start gap-4">
-                              <div className="p-3 rounded-lg bg-accent text-primary">
+                              <div className="p-3 rounded-xl bg-accent text-primary">
                                  <Mail className="h-5 w-5" />
                               </div>
                               <div>
@@ -47,7 +47,7 @@ export default async function ContactFormWrapper() {
 
                         {commonData.mobiles &&
                            <div className="flex items-start gap-4">
-                              <div className="p-3 rounded-lg bg-accent text-primary">
+                              <div className="p-3 rounded-xl bg-accent text-primary">
                                  <Phone className="h-5 w-5" />
                               </div>
                               <div>
@@ -62,7 +62,7 @@ export default async function ContactFormWrapper() {
                         }
                         {commonData.address &&
                            <div className="flex items-start gap-4">
-                              <div className="p-3 rounded-lg bg-accent text-primary">
+                              <div className="p-3 rounded-xl bg-accent text-primary">
                                  <MapPin className="h-5 w-5" />
                               </div>
                               <div>

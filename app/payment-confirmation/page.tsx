@@ -41,7 +41,7 @@ function PaymentConfirmationContent() {
               <p className="text-muted-foreground mt-2">Thank you for your enrollment</p>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="bg-muted/50 rounded-lg p-6 space-y-4">
+              <div className="bg-muted/50 rounded-xl p-6 space-y-4">
                 <h3 className="font-semibold text-lg">Order Details</h3>
                 <div className="space-y-3">
                   <div className="flex justify-between">
@@ -73,7 +73,7 @@ function PaymentConfirmationContent() {
                 </div>
               </div>
 
-              <div className="bg-primary/10 rounded-lg p-4 text-center">
+              <div className="bg-primary/10 rounded-xl p-4 text-center">
                 <p className="text-sm">
                   A confirmation email has been sent to your registered email address.
                 </p>

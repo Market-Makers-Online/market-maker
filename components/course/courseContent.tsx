@@ -26,7 +26,7 @@ export default function CourseContent({ curriculums }: { curriculums: CourseType
             </button>
          </div>
 
-         <div className="overflow-hidden rounded-md border border-rule">
+         <div className="overflow-hidden rounded-xl border border-rule">
             {curriculums.map((section, i) => {
                const isOpen = open.includes(i)
                const id = `section-${section.id}`

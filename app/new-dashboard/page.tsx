@@ -76,9 +76,9 @@ export default function page() {
                   </div>
 
                   {/* Empty State */}
-                  <div className="flex min-h-[500px] items-center justify-center rounded-2xl border border-border/50 bg-gradient-to-br from-card to-muted/30 shadow-soft backdrop-blur-sm">
+                  <div className="flex min-h-[500px] items-center justify-center rounded-xl border border-border/50 bg-gradient-to-br from-card to-muted/30 shadow-soft backdrop-blur-sm">
                      <div className="mx-auto max-w-md text-center">
-                        <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-accent/80 shadow-medium">
+                        <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent/80 shadow-medium">
                            <BookOpen className="h-8 w-8 text-accent-foreground" />
                         </div>
 

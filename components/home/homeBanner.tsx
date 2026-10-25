@@ -57,7 +57,7 @@ export default async function HomeBanner({ props }: { props: any }) {
                   width={1200}
                   height={900}
                   priority
-                  className="aspect-[4/3] w-full rounded-lg border border-rule bg-background object-cover"
+                  className="aspect-[4/3] w-full rounded-xl border border-rule bg-background object-cover"
                />
             </div>
          </section>

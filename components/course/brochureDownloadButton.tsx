@@ -28,7 +28,7 @@ export function BrochureDownloadButton({ url }: { url: string }) {
       <button
          onClick={handleDownload}
          disabled={isDownloading}
-         className="mt-3 w-full flex h-10 cursor-pointer items-center justify-center gap-2 px-4 rounded-md border border-input text-sm font-medium hover:bg-accent transition-colors disabled:opacity-60"
+         className="mt-3 w-full flex h-10 cursor-pointer items-center justify-center gap-2 px-4 rounded-xl border border-input text-sm font-medium hover:bg-accent transition-colors disabled:opacity-60"
       >
          <Download className="w-4 h-4" />
          {isDownloading ? 'Downloading…' : 'Download Brochure'}

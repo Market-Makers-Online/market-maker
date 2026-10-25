@@ -49,7 +49,7 @@ export default function ConfirmPayment() {
                      Course Title
                   </p>
 
-                  <div className="bg-muted rounded-lg p-6 space-y-2">
+                  <div className="bg-muted rounded-xl p-6 space-y-2">
                      <div className="flex items-center justify-center gap-2 text-muted-foreground">
                         <Award className="h-5 w-5" />
                         <span>Payment Confirmed: $100</span>

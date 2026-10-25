@@ -104,7 +104,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </ul>
          )}
 
-         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-paper p-6">
+         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-paper p-6">
             <p className="font-semibold">Ready for your next course?</p>
             <Link href="/courses" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 border-ink font-semibold')}>Browse courses</Link>
          </div>
@@ -118,8 +118,8 @@ function LearningCard({ r }: { r: Row }) {
    const batchName = r.course?.batches?.docs?.find((b) => b.title === r.title)?.name ?? r.name;
 
    return (
-      <li className="group relative flex flex-col rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring">
-         <div className="relative aspect-video overflow-hidden rounded-md border border-rule bg-paper">
+      <li className="group relative flex flex-col rounded-xl has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring">
+         <div className="relative aspect-video overflow-hidden rounded-xl border border-rule bg-paper">
             <Image src={r.course?.image?.url || placeholder} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw"
                className="object-cover transition-[filter] group-hover:brightness-90" />
          </div>

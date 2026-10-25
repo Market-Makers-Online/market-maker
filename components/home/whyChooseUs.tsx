@@ -17,7 +17,7 @@ export default function WhyChooseUs({ props }: { props: any }) {
                      alt=""
                      height={1000}
                      width={1000}
-                     className="aspect-[4/5] w-full rounded-lg border border-rule bg-background object-cover"
+                     className="aspect-[4/5] w-full rounded-xl border border-rule bg-background object-cover"
                   />
                </div>
                <ul className="lg:col-span-7">
