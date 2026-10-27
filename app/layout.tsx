@@ -5,6 +5,7 @@ import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import Header from "@/components/shared/nav/header";
 import Footer from "@/components/shared/nav/footer";
+import ScrollReveal from "@/components/shared/scrollReveal";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/lib/theme-context";
 import { getHeaderData, getFooterData, getCommonData } from "@/lib/api";
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* </ThemeProvider> */}
         </SessionProvider>
         <Toaster />
+        <ScrollReveal />
       </body>
     </html>
   );

@@ -48,6 +48,8 @@
   --color-soon: var(--soon);
   --color-soon-soft: var(--soon-soft);
 
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -235,6 +237,29 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+
+/* Reveal: load entrance for everything tagged data-reveal; the scroll reveal for below-the-fold elements
+   is a Web Animation started by components/shared/scrollReveal.tsx. Content is visible without JS. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translateY(2.5rem);
+    }
+  }
+
+  /* Server-rendered, so it runs without JS. Siblings stagger by position.
+     Below-the-fold elements play this unseen; the script then holds them for the scroll reveal. */
+  [data-reveal] {
+    animation: reveal-in 0.8s var(--ease-out-expo) var(--reveal-delay, 0ms) backwards;
+  }
+
+  [data-reveal]:nth-child(2) { --reveal-delay: 70ms; }
+  [data-reveal]:nth-child(3) { --reveal-delay: 140ms; }
+  [data-reveal]:nth-child(4) { --reveal-delay: 210ms; }
+  [data-reveal]:nth-child(5) { --reveal-delay: 280ms; }
+  [data-reveal]:nth-child(n + 6) { --reveal-delay: 350ms; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

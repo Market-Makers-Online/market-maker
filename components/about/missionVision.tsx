@@ -6,7 +6,7 @@ export default function MissionVision({ props }: { props: any }) {
       <section className="py-24 bg-paper">
          <div className="container">
             <div className="grid md:grid-cols-2 gap-12">
-               <div>
+               <div data-reveal>
                   <div className="flex items-center gap-3 mb-4">
                      <div className="p-3 rounded-xl bg-primary/10">
                         <Target className="w-6 h-6 text-primary" />
@@ -18,7 +18,7 @@ export default function MissionVision({ props }: { props: any }) {
                   </p>
                </div>
 
-               <div>
+               <div data-reveal>
                   <div className="flex items-center gap-3 mb-4">
                      <div className="p-3 rounded-xl bg-primary/10">
                         <Lightbulb className="w-6 h-6 text-primary" />

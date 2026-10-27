@@ -126,7 +126,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
 
             <div className="space-y-12">
                {course.whatYouLearnPoints?.length > 0 && (
-                  <section id="learn" className="scroll-mt-32 rounded-xl border border-rule p-6">
+                  <section id="learn" data-reveal className="scroll-mt-32 rounded-xl border border-rule p-6">
                      <h2 className="mb-4 text-2xl font-bold">What you’ll learn</h2>
                      <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
                         {course.whatYouLearnPoints.map((item) => (
@@ -140,7 +140,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
                )}
 
                {course.skills?.length > 0 && (
-                  <section>
+                  <section data-reveal>
                      <h2 className="mb-3 text-xl font-bold">Skills you’ll gain</h2>
                      <ul className="flex flex-wrap gap-2">
                         {course.skills.map((skill) => (
@@ -151,13 +151,13 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
                )}
 
                {course.curriculums?.length > 0 && (
-                  <section id="content" className="scroll-mt-32">
+                  <section id="content" data-reveal className="scroll-mt-32">
                      <h2 className="mb-3 text-2xl font-bold">Course content</h2>
                      <CourseContent curriculums={course.curriculums} />
                   </section>
                )}
 
-               <section id="instructor" className="scroll-mt-32">
+               <section id="instructor" data-reveal className="scroll-mt-32">
                   <h2 className="mb-4 text-2xl font-bold">Instructor</h2>
                   <p className="text-lg font-bold text-primary">{course.instructor.name}</p>
                   <div className="mt-3 flex items-center gap-5">
@@ -186,7 +186,7 @@ function Reviews({ course }: { course: CourseType }) {
    const average = course.rating > 0 ? course.rating : ratings.reduce((a, b) => a + b, 0) / ratings.length
 
    return (
-      <section id="reviews" className="scroll-mt-32">
+      <section id="reviews" data-reveal className="scroll-mt-32">
          <h2 className="mb-5 text-2xl font-bold">Learner feedback</h2>
          <div className="grid items-center gap-6 sm:grid-cols-[9rem_1fr]">
             <div className="text-center">

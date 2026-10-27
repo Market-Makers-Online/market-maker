@@ -15,6 +15,7 @@ export default function WhyChooseUs({ props }: { props: any }) {
                   <Image
                      src={props?.image?.url || courseImage}
                      alt=""
+                     data-reveal
                      height={1000}
                      width={1000}
                      className="aspect-[4/5] w-full rounded-xl border border-rule bg-background object-cover"
@@ -22,7 +23,7 @@ export default function WhyChooseUs({ props }: { props: any }) {
                </div>
                <ul className="lg:col-span-7">
                   {props.points && props.points.map((point: { id: string, title: string, description: string }) => (
-                     <li key={point.id} className="border-t border-rule py-6 first:border-t-0 first:pt-0">
+                     <li key={point.id} data-reveal className="border-t border-rule py-6 first:border-t-0 first:pt-0">
                         <h3 className="mb-1 text-xl font-bold">{point.title}</h3>
                         <p className="max-w-[60ch] text-muted-foreground">{point.description}</p>
                      </li>

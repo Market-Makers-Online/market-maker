@@ -4,7 +4,7 @@ import React from 'react'
 export default function page() {
    return (
       <div className="bg-muted flex flex-col items-center justify-center p-6 md:p-16">
-         <div className='w-full max-w-sm md:max-w-xl'>
+         <div data-reveal className='w-full max-w-sm md:max-w-xl'>
             <RegisterForm />
          </div>
       </div >

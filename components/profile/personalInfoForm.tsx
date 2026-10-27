@@ -77,7 +77,7 @@ export function PersonalInfoForm({ user }: { user: UserProfile }) {
    }
 
    return (
-      <Card>
+      <Card data-reveal>
          <CardHeader className="flex flex-row items-start justify-between pb-4">
             <div>
                <CardTitle className="flex items-center gap-2 text-base mb-1">

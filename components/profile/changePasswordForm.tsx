@@ -95,7 +95,7 @@ export function ChangePasswordForm({ userId, email }: Props) {
    ]
 
    return (
-      <Card>
+      <Card data-reveal>
          <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-2 text-base mb-1">
                <div className="p-1.5 rounded-xl bg-primary/10">

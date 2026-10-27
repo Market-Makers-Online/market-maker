@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import CourseCard, { type CatalogItem } from './courseCard'
@@ -51,7 +52,7 @@ function Catalog({ items, slug, initialQuery }: { items: CatalogItem[]; slug: st
 
    return (
       <section className="container grid gap-8 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
-         <aside aria-label="Filters" className={cn('lg:block', showFilters ? 'block' : 'hidden')}>
+         <aside data-reveal aria-label="Filters" className={cn('lg:block', showFilters ? 'block' : 'hidden')}>
             <div className="space-y-7 lg:sticky lg:top-24">
                <FilterGroup legend="Topic">
                   {allTopics.map((t) => (
@@ -80,13 +81,13 @@ function Catalog({ items, slug, initialQuery }: { items: CatalogItem[]; slug: st
          </aside>
 
          <div className="min-w-0">
-            <div className="relative mb-4 sm:max-w-sm">
+            <div data-reveal className="relative mb-4 sm:max-w-sm">
                <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                <Input type="search" aria-label="Search courses" placeholder="Search courses" value={query}
                   onChange={(e) => setQuery(e.target.value)} className="h-11 pl-9" />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
+            <div data-reveal className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
                <h2 className="figures text-xl font-bold" role="status">
                   {shown.length} {shown.length === 1 ? 'result' : 'results'}
                   {q && <span className="font-normal text-muted-foreground"> for “{query.trim()}”</span>}
@@ -126,13 +127,26 @@ function Catalog({ items, slug, initialQuery }: { items: CatalogItem[]; slug: st
                   </button>
                </div>
             ) : (
-               <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-                  {shown.map((item) => (
-                     <li key={item.course.id} className="flex">
-                        <CourseCard item={item} href={`/${slug}/${item.course.slug}`} />
-                     </li>
-                  ))}
-               </ul>
+               // Cards glide to their new slot when a filter or sort reflows the grid, so the eye can follow them.
+               // reducedMotion="user" drops the movement but keeps the fades.
+               <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
+                  <ul data-reveal className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+                     <AnimatePresence initial={false} mode="popLayout">
+                        {shown.map((item) => (
+                           <motion.li
+                              key={item.course.id}
+                              layout="position"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                              className="flex"
+                           >
+                              <CourseCard item={item} href={`/${slug}/${item.course.slug}`} />
+                           </motion.li>
+                        ))}
+                     </AnimatePresence>
+                  </ul>
+               </MotionConfig>
             )}
          </div>
       </section>

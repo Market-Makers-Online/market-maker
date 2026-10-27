@@ -47,17 +47,21 @@ export default function CourseContent({ curriculums }: { curriculums: CourseType
                            </span>
                         </button>
                      </h3>
-                     {isOpen && (
-                        <ul id={id} className="px-5 py-3">
-                           {section.lessons.map((lesson) => (
-                              <li key={lesson.id} className="flex items-start gap-3 py-2 text-[15px]">
+                     {/* 0fr -> 1fr animates height without touching layout properties; inert keeps closed lessons out of the a11y tree. */}
+                     <div
+                        inert={!isOpen}
+                        className={cn('grid transition-[grid-template-rows] duration-300 ease-out-expo motion-reduce:transition-none', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}
+                     >
+                        <ul id={id} className="min-h-0 overflow-hidden px-5">
+                           {section.lessons.map((lesson, n) => (
+                              <li key={lesson.id} className={cn('flex items-start gap-3 py-2 text-[15px]', n === 0 && 'mt-3', n === section.lessons.length - 1 && 'mb-3')}>
                                  <MonitorPlay aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                                  <span className="flex-1">{lesson.lessonTitle}</span>
                                  <span className="figures whitespace-nowrap text-sm text-muted-foreground">{lesson.lessonDuration}</span>
                               </li>
                            ))}
                         </ul>
-                     )}
+                     </div>
                   </div>
                )
             })}

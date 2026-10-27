@@ -12,11 +12,11 @@ export default function Banner({ props, pageTitle }: { props: any, pageTitle?: s
       <section className="border-b border-rule bg-paper">
          <div className="container py-10 md:py-12">
             <BreadcrumbWrap items={breadcrumbItems} />
-            <h1 className="mt-4 max-w-4xl text-4xl font-bold md:text-5xl">
+            <h1 data-reveal className="mt-4 max-w-4xl text-4xl font-bold md:text-5xl">
                {props.title}
             </h1>
             {props.subtitle &&
-               <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground text-pretty">
+               <p data-reveal className="mt-3 max-w-[60ch] text-lg text-muted-foreground text-pretty">
                   {props.subtitle}
                </p>
             }

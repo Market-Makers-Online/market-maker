@@ -21,7 +21,7 @@ export default async function ContactFormWrapper() {
 
                {/* Contact Information */}
                <div className="space-y-6">
-                  <Card className="border-rule shadow-none">
+                  <Card data-reveal className="border-rule shadow-none">
                      <CardHeader>
                         <CardTitle>Contact Information</CardTitle>
                         <CardDescription>
@@ -76,7 +76,7 @@ export default async function ContactFormWrapper() {
                      </CardContent>
                   </Card>
 
-                  <Card className="border-rule shadow-none">
+                  <Card data-reveal className="border-rule shadow-none">
                      <CardHeader>
                         <CardTitle>Contact Hours</CardTitle>
                      </CardHeader>

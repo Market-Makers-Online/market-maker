@@ -15,7 +15,7 @@ export default function Team({ props }: { props: any }) {
 
             <div className="grid md:grid-cols-3 gap-8">
                {props.members && props.members.map((member: { id: string, name: string, designation: string, photo: { url: string, alt: string }, bio: string }) => (
-                  <div key={member.id} className="text-center group">
+                  <div key={member.id} data-reveal className="text-center group">
                      <div className="mb-6 overflow-hidden rounded-full w-32 h-32 mx-auto bg-muted border-4 border-primary/10 hover:border-primary/30 transition-all">
                         <Image
                            src={member.photo?.url || teamAvatar}

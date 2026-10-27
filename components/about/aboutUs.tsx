@@ -10,7 +10,7 @@ export default function AboutUs({ props }: { props: any }) {
                title={props.sectionHeading.title}
                description={props.sectionHeading.subtitle}
             />
-            <div className="text-lg text-muted-foreground leading-relaxed">
+            <div data-reveal className="text-lg text-muted-foreground leading-relaxed">
                <RichText data={props.content} />
             </div>
          </div>
