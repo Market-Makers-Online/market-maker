@@ -6,7 +6,7 @@ export default async function page({ searchParams }: { searchParams: Promise<{ c
    
    return (
       <div className="bg-muted flex flex-col items-center justify-center p-6 md:p-16">
-         <div className='w-full max-w-sm '>
+         <div data-reveal className='w-full max-w-sm '>
             <LoginForm callbackUrl={callbackUrl} />
          </div>
       </div >

@@ -27,7 +27,7 @@ export default function CourseCard({ item, href }: { item: CatalogItem; href: st
                alt=""
                fill
                sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-               className="object-cover transition-[filter] group-hover:brightness-90"
+               className="object-cover transition-[filter,transform] duration-500 ease-out-expo group-hover:scale-[1.03] group-hover:brightness-90 motion-reduce:transition-[filter] motion-reduce:group-hover:scale-100"
             />
             {next && (
                <span

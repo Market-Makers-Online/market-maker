@@ -5,8 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { MotionConfig, motion } from "framer-motion";
 
 function PaymentConfirmationContent() {
   const params = useSearchParams()
@@ -21,20 +21,28 @@ function PaymentConfirmationContent() {
       <div className="container mx-auto px-4 py-12">
         <motion.div
           className="max-w-2xl mx-auto"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         >
           <Card>
             <CardHeader className="text-center pb-2">
+              {/* The one authored moment: the badge settles, then the tick draws itself. */}
               <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.15, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className="mx-auto mb-4"
               >
                 <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="h-10 w-10 text-white" />
+                  <svg viewBox="0 0 24 24" aria-hidden className="h-10 w-10 fill-none stroke-white stroke-[2.5] [stroke-linecap:round] [stroke-linejoin:round]">
+                    <motion.path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ delay: 0.45, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    />
+                  </svg>
                 </div>
               </motion.div>
               <CardTitle className="text-2xl md:text-3xl text-green-600">Payment Successful!</CardTitle>
@@ -96,7 +104,10 @@ function PaymentConfirmationContent() {
 export default function PaymentConfirmation() {
   return (
     <Suspense>
-      <PaymentConfirmationContent />
+      {/* Reduced motion keeps the fades and drops the movement; the tick still draws, as that is the confirmation itself. */}
+      <MotionConfig reducedMotion="user">
+        <PaymentConfirmationContent />
+      </MotionConfig>
     </Suspense>
   )
 }

@@ -20,7 +20,7 @@ export default function Faq({ props }: { props: any }) {
             </div>
             <Accordion type="single" collapsible className="border-t border-rule lg:col-span-8">
                {props.items && props.items.map((faq: { id: string, question: string, answer: any }) => (
-                  <AccordionItem key={faq.id} value={`faq-${faq.id}`} className="border-b border-rule">
+                  <AccordionItem key={faq.id} data-reveal value={`faq-${faq.id}`} className="border-b border-rule">
                      <AccordionTrigger className="py-5 text-left text-lg font-semibold hover:no-underline cursor-pointer">
                         {faq.question}
                      </AccordionTrigger>

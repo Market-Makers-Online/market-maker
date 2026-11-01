@@ -6,8 +6,8 @@ export default function PromoBanner({ props }: { props: any }) {
    return (
       <section className="bg-ink text-white">
          <div className="container grid gap-8 py-16 md:py-20 lg:grid-cols-12 lg:items-end">
-            <h2 className="text-4xl font-bold md:text-5xl lg:col-span-6">{props.sectionHeading.title}</h2>
-            <div className="lg:col-span-6">
+            <h2 data-reveal className="text-4xl font-bold md:text-5xl lg:col-span-6">{props.sectionHeading.title}</h2>
+            <div data-reveal className="lg:col-span-6">
                <p className="max-w-[55ch] text-lg leading-relaxed text-white/75">{props.description}</p>
                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                   {props.primaryAction && (

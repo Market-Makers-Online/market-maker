@@ -5,6 +5,7 @@ import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import Header from "@/components/shared/nav/header";
 import Footer from "@/components/shared/nav/footer";
+import ScrollReveal from "@/components/shared/scrollReveal";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/lib/theme-context";
 import { getHeaderData, getFooterData, getCommonData } from "@/lib/api";
@@ -18,10 +19,16 @@ const instrument = Instrument_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Market Makers",
-  description: "Market Makers",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const commonData = await getCommonData();
+  const logoUrl = commonData?.logo?.url;
+
+  return {
+    title: "Market Makers",
+    description: "Market Makers",
+    icons: logoUrl ? { icon: new URL(logoUrl, process.env.PAYLOAD_BASE_URL).href } : undefined,
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [commonData, headerData, footerData] = await Promise.all([
@@ -50,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* </ThemeProvider> */}
         </SessionProvider>
         <Toaster />
+        <ScrollReveal />
       </body>
     </html>
   );

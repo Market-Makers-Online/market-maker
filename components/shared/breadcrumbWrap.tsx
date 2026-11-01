@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 export default function BreadcrumbWrap({ items, className, tone = 'light' }: { items: BreadcrumbType[], className?: string, tone?: 'light' | 'dark' }) {
    const dark = tone === 'dark';
    return (
-      <Breadcrumb className={className}>
+      <Breadcrumb data-reveal className={className}>
          <BreadcrumbList>
             {items.map((item, idx) => (
                <Fragment key={idx}>

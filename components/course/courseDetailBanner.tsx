@@ -26,10 +26,10 @@ export default function CourseDetailBanner({ slug, course }: { slug: string, cou
             <div className="lg:w-[calc(66.666%-1.5rem)]">
                <BreadcrumbWrap items={breadcrumbItems} tone="dark" />
 
-               <h1 className="mt-5 text-4xl font-bold md:text-5xl">{course.title}</h1>
-               <p className="mt-4 max-w-[65ch] text-lg leading-8 text-white/85 text-pretty">{course.description}</p>
+               <h1 data-reveal className="mt-5 text-4xl font-bold md:text-5xl">{course.title}</h1>
+               <p data-reveal className="mt-4 max-w-[65ch] text-lg leading-8 text-white/85 text-pretty">{course.description}</p>
 
-               <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+               <div data-reveal className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                   {next && (
                      <span className={next.status.state === 'soon' ? 'rounded-xl bg-soon-soft px-2 py-0.5 font-bold text-soon' : 'rounded-xl bg-open-soft px-2 py-0.5 font-bold text-open'}>
                         {next.status.state === 'soon' ? next.status.label : 'Enrolling now'}
@@ -41,12 +41,12 @@ export default function CourseDetailBanner({ slug, course }: { slug: string, cou
                </div>
 
                {course.instructor?.name && (
-                  <p className="mt-3 text-sm">
+                  <p data-reveal className="mt-3 text-sm">
                      Created by <a href="#instructor" className="text-sky-300 underline underline-offset-4 hover:text-sky-200">{course.instructor.name}</a>
                   </p>
                )}
 
-               <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/85">
+               <p data-reveal className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/85">
                   <span className="flex items-center gap-1.5"><CalendarClock aria-hidden className="size-4" />Last updated {format(course.updatedAt, 'MM/yyyy')}</span>
                   <span className="flex items-center gap-1.5"><Globe aria-hidden className="size-4" />English</span>
                </p>

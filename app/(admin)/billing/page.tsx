@@ -25,7 +25,7 @@ export default async function Billing() {
          <p className="text-muted-foreground">Every payment for your course batches, newest first.</p>
 
          {orders && orders.length > 0 ? (
-            <div className="mt-8 overflow-x-auto">
+            <div data-reveal className="mt-8 overflow-x-auto">
                <table className="figures w-full min-w-[34rem] border-t-2 border-ink text-left">
                   <thead>
                      <tr className="border-b border-rule text-sm text-muted-foreground">

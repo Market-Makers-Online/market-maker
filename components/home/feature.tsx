@@ -12,7 +12,7 @@ export default function Feature({ props }: { props: any }) {
 
             <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
                {props.features.map((feature: { id: string; icon: { url: string; alt: string }; title: string; description: string }) => (
-                  <div key={feature.id}>
+                  <div key={feature.id} data-reveal className="border-t-2 border-ink pt-5">
                      {feature.icon?.url && (
                         <Image
                            className="mb-4 size-10"

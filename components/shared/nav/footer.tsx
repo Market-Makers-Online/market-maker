@@ -9,7 +9,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
     <footer className="bg-ink text-white/75">
       <div className="container py-16">
         <div className="grid md:grid-cols-3 gap-12 mb-12 [&>*]:min-w-0 [&_p]:[overflow-wrap:anywhere]">
-          <div>
+          <div data-reveal>
             {commonProps?.logo?.url ?
               <Image className='h-[50px]'
                 src={commonProps.logo.url}
@@ -49,7 +49,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
           </div>
 
           {footerProps.quickLinks &&
-            <div>
+            <div data-reveal>
               <h3 className="text-xl font-bold text-white mb-5">Quick Links</h3>
               <ul className="space-y-3">
                 {footerProps.quickLinks.map((item: { id: string; label: string; href: string }) => (
@@ -66,7 +66,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
             </div>
           }
 
-          <div>
+          <div data-reveal>
             <h3 className="text-xl font-bold text-white mb-5">Contact Us</h3>
             <div className="space-y-4">
               {commonProps.emails &&
