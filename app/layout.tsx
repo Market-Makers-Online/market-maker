@@ -19,10 +19,16 @@ const instrument = Instrument_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Market Makers",
-  description: "Market Makers",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const commonData = await getCommonData();
+  const logoUrl = commonData?.logo?.url;
+
+  return {
+    title: "Market Makers",
+    description: "Market Makers",
+    icons: logoUrl ? { icon: new URL(logoUrl, process.env.PAYLOAD_BASE_URL).href } : undefined,
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [commonData, headerData, footerData] = await Promise.all([
