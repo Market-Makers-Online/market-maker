@@ -251,7 +251,7 @@ h1 {
   /* Server-rendered, so it runs without JS. Siblings stagger by position.
      Below-the-fold elements play this unseen; the script then holds them for the scroll reveal. */
   [data-reveal] {
-    animation: reveal-in 0.8s var(--ease-out-expo) var(--reveal-delay, 0ms) backwards;
+    animation: reveal-in 0.7s var(--ease-out-expo) var(--reveal-delay, 0ms) backwards;
   }
 
   [data-reveal]:nth-child(2) { --reveal-delay: 70ms; }
