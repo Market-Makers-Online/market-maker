@@ -10,6 +10,7 @@ import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "@/lib/theme-context";
 import { getHeaderData, getFooterData, getCommonData } from "@/lib/api";
 import { auth } from "@/auth"
+import { Analytics } from "@vercel/analytics/next"
 
 // Variable font: weight 400-700 plus a width axis (75-100) used for headlines.
 const instrument = Instrument_Sans({
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </SessionProvider>
         <Toaster />
         <ScrollReveal />
+        <Analytics />
       </body>
     </html>
   );
