@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { GraduationCap, Mail, Phone, MapPin } from 'lucide-react';
+import { siteHref } from '@/lib/utils';
 
 export default function Footer({ commonProps, footerProps }: { commonProps: any, footerProps: any }) {
   const currentYear = new Date().getFullYear();
@@ -24,7 +25,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
                 <span className="text-2xl font-bold text-white">Market Makers</span>
               </div>
             }
-            <p className="text-white/65 leading-relaxed mb-6">
+            <p className="text-white/65 leading-relaxed text-pretty mb-6">
               {commonProps.footerDescription}
             </p>
             {commonProps.socials &&
@@ -55,7 +56,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
                 {footerProps.quickLinks.map((item: { id: string; label: string; href: string }) => (
                   <li key={item.id}>
                     <Link
-                      href={item.href}
+                      href={siteHref(item.href)}
                       className="text-white/65 hover:text-white transition-colors"
                     >
                       {item.label}
@@ -74,7 +75,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
                   <Mail className="w-5 h-5 text-white/50 flex-shrink-0 mt-1" />
                   <div>
                     {commonProps.emails.map((item: { id: string; email: string }) => (
-                      <p key={item.id} className="text-white/65">{item.email}</p>
+                      <p key={item.id}><a href={`mailto:${item.email}`} className="text-white/65 underline-offset-4 hover:text-white hover:underline">{item.email}</a></p>
                     ))}
                   </div>
                 </div>
@@ -84,7 +85,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
                   <Phone className="w-5 h-5 text-white/50 flex-shrink-0 mt-1" />
                   <div>
                     {commonProps.mobiles.map((item: { id: string; mobile: string }) => (
-                      <p key={item.id} className="text-white/65">{item.mobile}</p>
+                      <p key={item.id}><a href={`tel:${item.mobile.replace(/[^\d+]/g, '')}`} className="figures text-white/65 underline-offset-4 hover:text-white hover:underline">{item.mobile}</a></p>
                     ))}
                   </div>
                 </div>
@@ -108,7 +109,7 @@ export default function Footer({ commonProps, footerProps }: { commonProps: any,
             {footerProps.policies.map((item: { id: string; label: string; href: string }) => (
               <Link
                 key={item.id}
-                href={item.href}
+                href={siteHref(item.href)}
                 className='text-white/75 hover:text-white hover:underline'
               >
                 {item.label}

@@ -5,7 +5,7 @@ import { ChevronDown, MonitorPlay } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CourseType } from '@/models/courseType'
 
-/** Udemy-style "Course content" accordion with Expand all. */
+/** "Course content" accordion with Expand all. */
 export default function CourseContent({ curriculums }: { curriculums: CourseType['curriculums'] }) {
    const [open, setOpen] = useState<number[]>([0])
    const allOpen = open.length === curriculums.length
@@ -15,7 +15,7 @@ export default function CourseContent({ curriculums }: { curriculums: CourseType
       <>
          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-sm">
             <p className="figures text-muted-foreground">
-               {curriculums.length} {curriculums.length === 1 ? 'section' : 'sections'} · {lessons} {lessons === 1 ? 'lecture' : 'lectures'}
+               {curriculums.length} {curriculums.length === 1 ? 'section' : 'sections'} · {lessons} {lessons === 1 ? 'topic' : 'topics'}
             </p>
             <button
                type="button"
@@ -43,7 +43,7 @@ export default function CourseContent({ curriculums }: { curriculums: CourseType
                            <ChevronDown aria-hidden className={cn('size-4 shrink-0 transition-transform', isOpen && 'rotate-180')} />
                            <span className="flex-1 font-bold">{section.sectionTitle}</span>
                            <span className="figures hidden text-sm text-muted-foreground sm:block">
-                              {section.lessons.length} {section.lessons.length === 1 ? 'lecture' : 'lectures'}
+                              {section.lessons.length} {section.lessons.length === 1 ? 'topic' : 'topics'}
                            </span>
                         </button>
                      </h3>

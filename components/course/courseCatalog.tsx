@@ -6,13 +6,14 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import CourseCard, { type CatalogItem } from './courseCard'
+import { courseRating } from '@/lib/ratings'
 import { cn } from '@/lib/utils'
 
 type Sort = 'popular' | 'rating' | 'price-asc' | 'price-desc'
 
 const sorters: Record<Sort, (a: CatalogItem, b: CatalogItem) => number> = {
    popular: (a, b) => (b.course.student || 0) - (a.course.student || 0),
-   rating: (a, b) => (b.course.rating || 0) - (a.course.rating || 0),
+   rating: (a, b) => (courseRating(b.course.reviews)?.average ?? 0) - (courseRating(a.course.reviews)?.average ?? 0),
    'price-asc': (a, b) => a.course.price - b.course.price,
    'price-desc': (a, b) => b.course.price - a.course.price,
 }

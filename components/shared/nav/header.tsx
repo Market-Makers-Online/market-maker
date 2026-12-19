@@ -5,10 +5,10 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { cn, siteHref } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { GraduationCap, LayoutDashboard, LogIn, Menu, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 
@@ -17,6 +17,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
    const pathname = usePathname();
    const [open, setOpen] = useState(false);
 
+   const links = (headerProps as { id: string; label: string; href: string }[]).map((item) => ({ ...item, href: siteHref(item.href) }));
    const isActive = (path: string) => path === '/' ? pathname === '/' : pathname.startsWith(path);
 
    const user = session?.user;
@@ -49,7 +50,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
 
             {/* Desktop Nav */}
             <nav className="hidden md:flex h-full items-center gap-8">
-               {headerProps.map((item: any) => (
+               {links.map((item) => (
                   <Link
                      key={`desktop-${item.id}`}
                      href={item.href}
@@ -75,12 +76,13 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
             {/* Mobile Menu Trigger */}
             <Sheet open={open} onOpenChange={setOpen}>
                <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="md:hidden">
+                  <Button variant="ghost" size="icon" className="size-11 md:hidden" aria-label="Open menu">
                      <Menu className="h-5 w-5" />
                   </Button>
                </SheetTrigger>
 
-               <SheetContent side="right" className="w-[280px] p-0 flex flex-col" hideCloseButton>
+               <SheetContent side="right" className="w-[280px] p-0 flex flex-col" hideCloseButton aria-describedby={undefined}>
+                  <SheetTitle className="sr-only">Menu</SheetTitle>
                   {/* Sheet Header */}
                   <div className="flex items-center justify-between px-5 py-4 border-b">
                      <Link href="/" onClick={() => setOpen(false)}>
@@ -88,7 +90,8 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
                      </Link>
                      <button
                         onClick={() => setOpen(false)}
-                        className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                        aria-label="Close menu"
+                        className="p-2.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                      >
                         <X className="h-5 w-5" />
                      </button>
@@ -119,7 +122,7 @@ export default function Header({ commonProps, headerProps }: { commonProps: any,
 
                   {/* Nav Links */}
                   <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-                     {headerProps.map((item: any) => (
+                     {links.map((item) => (
                         <Link
                            key={`mobile-${item.id}`}
                            href={item.href}

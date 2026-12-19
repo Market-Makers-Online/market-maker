@@ -5,14 +5,15 @@ import { buttonVariants } from "@/components/ui/button"
 import Stars from "@/components/shared/stars"
 import CourseCard from "@/components/course/courseCard"
 import FeaturedCourse from "@/components/home/featuredCourse"
-import { cn } from "@/lib/utils"
+import { cn, siteHref } from "@/lib/utils"
+import { courseRating } from "@/lib/ratings"
 import { getCourseData } from "@/lib/api"
 import { catalogItems } from "@/lib/batches"
 
 // Defaults for copy the CMS can override (Home > Home Banner). An empty field falls back to these.
 const defaults = {
-   heading: "Learn the Indian stock market, one lecture at a time.",
-   description: "Live, instructor-led classes for absolute beginners. See the price, the topics and the next batch date before you enrol.",
+   heading: "Learn the Indian stock market, the Shariah‑compliant way.", // non-breaking hyphen keeps "Shariah-compliant" on one line
+   description: "Live, instructor-led classes for absolute beginners, from market basics to screening stocks for Shariah compliance yourself.",
    instructorLine: "Taught live by {name}",
    coursesHeading: "More courses",
    coursesSubtitle: "Live, instructor-led batches for beginners.",
@@ -32,9 +33,9 @@ export default async function HomeBanner({ props }: { props: any }) {
    const items = catalogItems(await getCourseData().catch(() => []))
    const courses = items.map((i) => i.course)
 
-   const learners = courses.reduce((n, c) => n + (c.student || 0), 0)
-   const rated = courses.filter((c) => c.rating > 0)
-   const rating = rated.length ? rated.reduce((n, c) => n + c.rating, 0) / rated.length : 0
+   // Each course reports its own learner count, so the total counts enrolments: one person in two courses is two.
+   const enrolments = courses.reduce((n, c) => n + (c.student || 0), 0)
+   const rating = courseRating(courses.flatMap((c) => c.reviews ?? []))
    // Enrolling courses first, then the most popular. The CMS can pin the hero course; the rest follow below it.
    const byPriority = (a: (typeof items)[number], b: (typeof items)[number]) => Number(!!b.next) - Number(!!a.next) || (b.course.student || 0) - (a.course.student || 0)
    const ranked = [...items].sort(byPriority)
@@ -57,35 +58,36 @@ export default async function HomeBanner({ props }: { props: any }) {
    return (
       <>
          <section className="border-b border-rule bg-paper">
-            <div className="container grid items-start gap-10 py-12 lg:grid-cols-12 lg:gap-14 lg:py-20">
-               <div className="lg:col-span-5 lg:pt-4">
-                  <h1 data-reveal className="text-5xl font-bold [font-stretch:88%] [word-spacing:0.05em] tracking-[-0.01em]! xl:text-6xl">{copy.heading}</h1>
-                  <p data-reveal className="mt-5 max-w-[44ch] text-lg leading-8 text-muted-foreground text-pretty">{copy.description}</p>
+            <div className="container grid items-start gap-6 py-8 sm:gap-10 sm:py-12 lg:grid-cols-12 lg:gap-14 lg:py-20">
+               <div className="lg:col-span-6">
+                  <h1 data-reveal className="border-t-2 border-ink pt-5 text-[2.5rem] leading-[1.02] font-bold [font-stretch:80%] text-balance sm:pt-6 sm:text-6xl xl:text-[4rem]">{copy.heading}</h1>
+                  <p data-reveal className="mt-4 max-w-[44ch] text-lg leading-8 text-muted-foreground text-pretty sm:mt-5">{copy.description}</p>
 
-                  <div data-reveal className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div data-reveal className={cn("mt-6 gap-3 sm:mt-8 sm:flex sm:items-center", props.secondaryAction ? "grid grid-cols-2" : "flex")}>
                      <Link
-                        href={props.primaryAction?.href || "/courses"}
-                        className={cn(buttonVariants({ size: "lg" }), "h-12 justify-center bg-ink px-7 text-base font-semibold text-white hover:bg-ink/90")}
+                        href={siteHref(props.primaryAction?.href || "/courses")}
+                        className={cn(buttonVariants({ size: "lg" }), "h-12 justify-center px-4 text-base font-semibold sm:px-7")}
                      >
                         {props.primaryAction?.label || "Browse courses"}
                      </Link>
                      {props.secondaryAction && (
-                        <Link href={props.secondaryAction.href} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 justify-center border-primary px-7 text-base font-semibold text-primary hover:text-primary")}>
+                        <Link href={siteHref(props.secondaryAction.href)} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 justify-center border-ink px-4 text-base font-semibold text-ink hover:bg-ink hover:text-white sm:px-7")}>
                            {props.secondaryAction.label}
                         </Link>
                      )}
                   </div>
 
-                  {learners > 0 && (
-                     <p data-reveal className="figures mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
-                        <span><span className="font-bold text-foreground">{learners.toLocaleString("en-IN")}</span> learners have joined</span>
-                        {rating > 0 && <Stars rating={rating} />}
-                        {instructor && <span><WithName text={copy.instructorLine} name={instructor.name} /></span>}
+                  {enrolments > 0 && (
+                     <p data-reveal className="figures mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground sm:mt-8">
+                        <span><span className="font-bold text-foreground">{enrolments.toLocaleString("en-IN")}</span> enrolments so far</span>
+                        {rating && <Stars rating={rating.average} count={rating.count} />}
+                        {/* The hero card already names the instructor; on phones this line only pushes the price down. */}
+                        {instructor && <span className="max-sm:hidden"><WithName text={copy.instructorLine} name={instructor.name} /></span>}
                      </p>
                   )}
                </div>
 
-               <div data-reveal className="lg:col-span-7">
+               <div data-reveal className="lg:col-span-6">
                   {spotlight ? (
                      <FeaturedCourse item={spotlight} moreCount={items.length - 1} moreHref={more.length > 0 ? "#more-courses" : "/courses"} />
                   ) : (
@@ -133,21 +135,20 @@ export default async function HomeBanner({ props }: { props: any }) {
 
          {instructor && (
             <section className="bg-ink text-white">
-               <div className="container grid items-center gap-10 py-14 md:py-20 lg:grid-cols-12 lg:gap-14">
-                  <div data-reveal className="relative aspect-[4/5] w-full max-w-xs overflow-hidden rounded-xl border border-white/15 bg-white/10 lg:col-span-4">
-                     {instructor.image?.url ? (
-                        <Image src={instructor.image.url} alt={instructor.image.alt || instructor.name} fill sizes="(min-width: 1024px) 30vw, 70vw" className="object-cover" />
-                     ) : (
-                        <span aria-hidden className="absolute inset-0 grid place-items-center text-8xl font-bold text-white">{instructor.name.charAt(0)}</span>
-                     )}
-                  </div>
-                  <div className="lg:col-span-8">
-                     <h2 data-reveal className="text-3xl font-bold md:text-4xl">{copy.instructorHeading.replaceAll("{name}", instructor.name)}</h2>
-                     <p data-reveal className="mt-5 max-w-[65ch] text-lg leading-8 text-white/80 text-pretty">{instructor.bio}</p>
-                     {learners > 0 && (
+               <div className="container grid items-center gap-8 py-14 md:gap-10 md:py-20 lg:grid-cols-12 lg:gap-14">
+                  {/* No photo, no tile: a letter in a portrait frame reads as a missing image, not a person. */}
+                  {instructor.image?.url && (
+                     <div data-reveal className="relative aspect-[4/5] w-full max-w-[12rem] overflow-hidden rounded-xl border border-white/15 bg-white/10 sm:max-w-xs lg:col-span-4">
+                        <Image src={instructor.image.url} alt={instructor.image.alt || instructor.name} fill sizes="(min-width: 1024px) 30vw, 12rem" className="object-cover" />
+                     </div>
+                  )}
+                  <div className={instructor.image?.url ? "lg:col-span-8" : "lg:col-span-12"}>
+                     <h2 data-reveal className="border-t-2 border-white pt-5 text-4xl font-bold [font-stretch:80%] text-balance md:text-5xl">{copy.instructorHeading.replaceAll("{name}", instructor.name)}</h2>
+                     <p data-reveal className="mt-5 max-w-[58ch] text-lg leading-8 text-white/80 text-pretty">{instructor.bio}</p>
+                     {enrolments > 0 && (
                         <p data-reveal className="figures mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-white/75">
-                           <span><span className="font-bold text-white">{learners.toLocaleString("en-IN")}</span> learners</span>
-                           {rating > 0 && <Stars rating={rating} tone="dark" />}
+                           <span><span className="font-bold text-white">{enrolments.toLocaleString("en-IN")}</span> enrolments</span>
+                           {rating && <Stars rating={rating.average} count={rating.count} tone="dark" />}
                         </p>
                      )}
                   </div>

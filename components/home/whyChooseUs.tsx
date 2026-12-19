@@ -16,9 +16,10 @@ export default function WhyChooseUs({ props }: { props: any }) {
                      src={props?.image?.url || courseImage}
                      alt=""
                      data-reveal
-                     height={1000}
-                     width={1000}
-                     className="aspect-[4/5] w-full rounded-xl border border-rule bg-background object-cover"
+                     width={props?.image?.width || 1000}
+                     height={props?.image?.height || 1000}
+                     sizes="(min-width: 1024px) 40vw, 100vw"
+                     className="h-auto w-full rounded-xl border border-rule bg-background"
                   />
                </div>
                <ul className="lg:col-span-7">

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import BlockRenderer from "@/lib/dataProvider";
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_BASE_URL || 'http://localhost:3001'
+const BASE_URL = (process.env.NEXT_PUBLIC_APP_BASE_URL || 'http://localhost:3001').replace(/\/$/, '')
 type Props = {
    params: Promise<{ slug?: string[] }>,
 };
@@ -14,8 +14,9 @@ export async function generateMetadata({ params }: Props) {
    const slug = slugArray?.[0] ?? '';
    const subSlug = slugArray?.[1] ?? '';
 
-   const { metaTitle, metaDescription } = await getPageBlocks(slug, subSlug);
-   const canonicalUrl = BASE_URL + slug
+   const { metaTitle, metaDescription, course } = await getPageBlocks(slug, subSlug);
+   const canonicalUrl = `${BASE_URL}/${slugArray?.join('/') ?? ''}`
+   const image = course?.image?.url
 
    return {
       title: metaTitle,
@@ -29,17 +30,11 @@ export async function generateMetadata({ params }: Props) {
          title: metaTitle,
          description: metaDescription,
          url: canonicalUrl,
-         siteName: 'Festive Treats | HDFC',
+         siteName: 'Market Makers',
          type: 'website',
-         locale: 'en',
-         images: [
-            {
-               url: `${BASE_URL}/favicon.ico`,
-               width: 1200,
-               height: 630,
-               alt: metaTitle,
-            }
-         ]
+         locale: 'en_IN',
+         // The course poster on course pages; other pages fall back to the platform's default preview.
+         ...(image && { images: [{ url: image, alt: course?.image?.alt || metaTitle }] }),
       },
    };
 };
