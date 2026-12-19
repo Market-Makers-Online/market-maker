@@ -2,22 +2,24 @@ import Link from 'next/link'
 import Image from 'next/image'
 import courseImage from '@/public/assets/course_sample.jpeg'
 import Stars from '@/components/shared/stars'
+import { courseRating } from '@/lib/ratings'
 import { shortDate, type BatchState } from '@/lib/batches'
 import { cn } from '@/lib/utils'
 import type { CourseType } from '@/models/courseType'
 
 export interface CatalogItem {
    course: CourseType
-   next: { name: string; startDate: string; state: BatchState; label: string } | null
+   next: { name: string; startDate: string; state: BatchState; label: string; days: number } | null
 }
 
 export const money = (n: number) => `₹${n.toLocaleString('en-IN')}`
 
 const capitalize = (s?: string) => (s ? s[0].toUpperCase() + s.slice(1) : '')
 
-/** Course card in the Udemy/Coursera mould: image, title, instructor, rating, facts, price. The whole card is one link. */
+/** Course card: image, title, instructor, rating, facts, price. The whole card is one link. */
 export default function CourseCard({ item, href }: { item: CatalogItem; href: string }) {
    const { course, next } = item
+   const rating = courseRating(course.reviews)
 
    return (
       <article className="group relative flex w-full flex-col rounded-xl has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring">
@@ -47,7 +49,7 @@ export default function CourseCard({ item, href }: { item: CatalogItem; href: st
             </Link>
          </h3>
          {course.instructor?.name && <p className="mt-1 text-sm text-muted-foreground">{course.instructor.name}</p>}
-         {course.rating > 0 && <Stars rating={course.rating} count={course.review} className="mt-1" />}
+         {rating && <Stars rating={rating.average} count={rating.count} className="mt-1" />}
          <p className="mt-1 text-sm text-muted-foreground">
             {[capitalize(course.level), course.duration, course.student > 0 && `${course.student.toLocaleString('en-IN')} learners`].filter(Boolean).join(' · ')}
          </p>

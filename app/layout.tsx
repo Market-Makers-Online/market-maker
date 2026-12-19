@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: "Market Makers",
-    description: "Market Makers",
+    description: "Live, instructor-led stock market classes for absolute beginners, with Shariah-compliant investing taught alongside.",
     icons: logoUrl ? { icon: new URL(logoUrl, process.env.PAYLOAD_BASE_URL).href } : undefined,
   };
 }

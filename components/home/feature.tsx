@@ -17,7 +17,7 @@ export default function Feature({ props }: { props: any }) {
                         <Image
                            className="mb-4 size-10"
                            src={feature.icon.url}
-                           alt={feature.icon.alt || ''}
+                           alt=""
                            height={64}
                            width={64} />
                      )}

@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Check, PlayCircle, Star, Users, MessageSquare } from 'lucide-react';
+import { Check, PlayCircle, Star, Users } from 'lucide-react';
 import { CourseType } from "@/models/courseType"
 import { BatchEnrollDialog } from '@/components/dialog/batchEnrollDialog';
 import { BrochureDownloadButton } from '@/components/course/brochureDownloadButton';
 import CourseContent from '@/components/course/courseContent';
 import Stars from '@/components/shared/stars';
+import { courseRating, reviewScores } from '@/lib/ratings';
+import MobileEnrolBar from '@/components/course/mobileEnrolBar';
 import StatusMark from '@/components/shared/statusMark';
 import { batchStatus, dateRange, sortForEnrolment } from '@/lib/batches';
 import { getBatchDuration } from '@/lib/utils';
@@ -39,6 +41,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
       return batch._status === 'published' && (state === 'open' || state === 'soon') && batch.users.some((u) => u.user === user.id)
    })
    const discount = course.comparePrice > course.price ? Math.round((1 - course.price / course.comparePrice) * 100) : 0
+   const rating = courseRating(course.reviews)
 
    const visibleTabs = tabs.filter((t) =>
       t.id === 'learn' ? course.whatYouLearnPoints?.length :
@@ -49,7 +52,7 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
       <div className="container grid gap-10 pb-16 lg:grid-cols-12 lg:gap-12">
          {/* Purchase card: first on mobile, floated over the dark hero on large screens. */}
          <aside className="relative z-10 -mx-4 sm:mx-0 lg:order-last lg:col-span-4 lg:-mt-72">
-            <div className="overflow-hidden border-b border-rule bg-background sm:rounded-xl sm:border lg:sticky lg:top-20 lg:shadow-xl">
+            <div id="purchase-card" className="overflow-hidden border-b border-rule bg-background sm:rounded-xl sm:border lg:sticky lg:top-20 lg:shadow-xl">
                <div className="relative aspect-video bg-paper">
                   <Image src={course.image?.url || courseImage} alt="" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" />
                </div>
@@ -166,51 +169,56 @@ export default function CourseDetail({ course, user }: { course?: CourseType, us
                         <AvatarFallback className="bg-ink text-2xl font-bold text-white">{course.instructor.name.charAt(0)}</AvatarFallback>
                      </Avatar>
                      <ul className="figures space-y-1.5 text-sm">
-                        {course.rating > 0 && <li className="flex items-center gap-2"><Star aria-hidden className="size-4" />{course.rating.toFixed(1)} course rating</li>}
-                        {course.review > 0 && <li className="flex items-center gap-2"><MessageSquare aria-hidden className="size-4" />{course.review.toLocaleString('en-IN')} ratings</li>}
+                        {rating && <li className="flex items-center gap-2"><Star aria-hidden className="size-4" />{rating.average.toFixed(1)} average from {rating.count} reviews</li>}
                         {course.student > 0 && <li className="flex items-center gap-2"><Users aria-hidden className="size-4" />{course.student.toLocaleString('en-IN')} learners</li>}
                      </ul>
                   </div>
-                  <p className="mt-4 max-w-[65ch] leading-relaxed text-muted-foreground">{course.instructor.bio}</p>
+                  <p className="mt-4 max-w-[60ch] leading-relaxed text-muted-foreground">{course.instructor.bio}</p>
                </section>
 
                {course.reviews?.length > 0 && <Reviews course={course} />}
             </div>
          </div>
+
+         <MobileEnrolBar price={course.price} comparePrice={course.comparePrice}>
+            <BatchEnrollDialog course={course} batches={batches} triggerClassName="h-11 w-auto px-6" />
+         </MobileEnrolBar>
       </div>
    )
 }
 
 function Reviews({ course }: { course: CourseType }) {
-   const ratings = course.reviews.map((r) => Math.min(5, Math.max(0, parseInt(r.rating) || 0)))
-   const average = course.rating > 0 ? course.rating : ratings.reduce((a, b) => a + b, 0) / ratings.length
+   const scores = reviewScores(course.reviews)
+   const rating = courseRating(course.reviews)
+   const written = course.reviews.length
 
    return (
       <section id="reviews" data-reveal className="scroll-mt-32">
-         <h2 className="mb-5 text-2xl font-bold">Learner feedback</h2>
-         <div className="grid items-center gap-6 sm:grid-cols-[9rem_1fr]">
-            <div className="text-center">
-               <p className="figures text-6xl font-bold text-soon">{average.toFixed(1)}</p>
-               <Stars rating={average} showValue={false} className="mt-1 justify-center" />
-               <p className="mt-1 text-sm font-semibold text-soon">Course rating</p>
+         <h2 className="text-2xl font-bold">Learner feedback</h2>
+         <p className="mt-1 text-sm text-muted-foreground">{written} written {written === 1 ? 'review' : 'reviews'}</p>
+
+         {rating && (
+            <div className="mt-5 grid items-center gap-6 sm:grid-cols-[9rem_1fr]">
+               <div className="text-center">
+                  <p className="figures text-6xl font-bold text-soon">{rating.average.toFixed(1)}</p>
+                  <Stars rating={rating.average} showValue={false} className="mt-1 justify-center" />
+                  <p className="mt-1 text-sm font-semibold text-soon">Average rating</p>
+               </div>
+               <ul className="space-y-1.5" aria-label="Rating breakdown">
+                  {[5, 4, 3, 2, 1].map((n) => {
+                     const pct = Math.round((scores.filter((r) => r === n).length / scores.length) * 100)
+                     return (
+                        <li key={n} className="figures grid grid-cols-[1fr_auto_3rem] items-center gap-3 text-sm">
+                           <span className="h-2 overflow-hidden rounded-full bg-secondary">
+                              <span className="block h-full bg-muted-foreground/70" style={{ width: `${pct}%` }} />
+                           </span>
+                           <Stars rating={n} showValue={false} />
+                           <span className="text-primary">{pct}%</span>
+                        </li>
+                     )
+                  })}
+               </ul>
             </div>
-            <ul className="space-y-1.5" aria-label="Rating breakdown">
-               {[5, 4, 3, 2, 1].map((n) => {
-                  const pct = Math.round((ratings.filter((r) => r === n).length / ratings.length) * 100)
-                  return (
-                     <li key={n} className="figures grid grid-cols-[1fr_auto_3rem] items-center gap-3 text-sm">
-                        <span className="h-2 overflow-hidden rounded-full bg-secondary">
-                           <span className="block h-full bg-muted-foreground/70" style={{ width: `${pct}%` }} />
-                        </span>
-                        <Stars rating={n} showValue={false} />
-                        <span className="text-primary">{pct}%</span>
-                     </li>
-                  )
-               })}
-            </ul>
-         </div>
-         {ratings.length < course.review && (
-            <p className="mt-3 text-xs text-muted-foreground">Breakdown based on {ratings.length} written {ratings.length === 1 ? 'review' : 'reviews'}.</p>
          )}
 
          <ul className="mt-8 grid gap-6 md:grid-cols-2">

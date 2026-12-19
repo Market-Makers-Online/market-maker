@@ -47,7 +47,7 @@ function loadRazorpayScript(): Promise<boolean> {
    })
 }
 
-export function BatchEnrollDialog({ course, batches }: { course: CourseType, batches: CourseBatchType[] }) {
+export function BatchEnrollDialog({ course, batches, triggerClassName }: { course: CourseType, batches: CourseBatchType[], triggerClassName?: string }) {
    const { data: session, status: sessionStatus } = useSession()
    const router = useRouter()
    const pathname = usePathname()
@@ -174,10 +174,10 @@ export function BatchEnrollDialog({ course, batches }: { course: CourseType, bat
 
    const triggerButton =
       sessionStatus === "loading" ? (
-         <Skeleton className="h-11 w-full" />
+         <Skeleton className={cn("h-11 w-full", triggerClassName)} />
       ) : (
          <Button
-            className="h-11 w-full cursor-pointer text-base font-semibold"
+            className={cn("h-11 w-full cursor-pointer text-base font-semibold", triggerClassName)}
             onClick={handleEnrollClick}
          >
             {batches.length > 0 ? 'Enrol now' : 'No batches available'}
@@ -198,7 +198,7 @@ export function BatchEnrollDialog({ course, batches }: { course: CourseType, bat
                   <DialogHeader>
                      <DialogTitle>Select Batch</DialogTitle>
                      <DialogDescription>
-                        Choose a batch you&apos;d like to enroll in.
+                        Choose the batch you&apos;d like to enrol in.
                      </DialogDescription>
                   </DialogHeader>
 
@@ -224,7 +224,7 @@ export function BatchEnrollDialog({ course, batches }: { course: CourseType, bat
                <DrawerHeader className="text-left">
                   <DrawerTitle>Select Batch</DrawerTitle>
                   <DrawerDescription>
-                     Choose a batch you&apos;d like to enroll in.
+                     Choose the batch you&apos;d like to enrol in.
                   </DrawerDescription>
                </DrawerHeader>
 

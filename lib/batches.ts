@@ -66,7 +66,7 @@ export function catalogItems(courses: CourseType[], now = new Date()) {
       const next = nextOpenBatch(course, now)
       return {
          course,
-         next: next ? { name: next.batch.name, startDate: next.batch.startDate, state: next.status.state, label: next.status.label } : null,
+         next: next ? { name: next.batch.name, startDate: next.batch.startDate, state: next.status.state, label: next.status.label, days: next.status.days } : null,
       }
    })
 }
